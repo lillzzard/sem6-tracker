@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Sem 6 Tracker" />
+  <title>Assignment &amp; FYP Progress Tracker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .tab-active {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+    .tab-inactive {
+      background-color: #ffffff;
+      color: #475569;
+    }
+    .tab-inactive:hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold text-sm shadow-sm">
+            EE
+          </span>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Assignment &amp; FYP Progress Tracker</h1>
+            <p class="text-xs sm:text-sm text-slate-500">UniKL BMI &middot; Semester 6 &middot; Stay ahead of every deadline</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnAddAssignment" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Add Assignment
+        </button>
+        <button id="btnExport" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-sm font-medium transition">
+          Export JSON
+        </button>
+        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-sm font-medium transition cursor-pointer">
+          Import
+          <input id="inputImport" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+        <button id="btnReset" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 text-sm font-medium transition">
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Row -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Overall Progress</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpiOverallPct" class="text-2xl sm:text-3xl font-bold text-slate-900">0%</span>
+          <span id="kpiMilestonesDone" class="text-xs font-medium text-slate-500">0 / 0 tasks</span>
+        </div>
+        <div class="mt-3 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+          <div id="kpiOverallBar" class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Active &amp; Completed</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpiCompletedCount" class="text-2xl sm:text-3xl font-bold text-emerald-600">0 / 6</span>
+          <span id="kpiUrgentCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">0 due soon</span>
+        </div>
+        <p class="mt-3 text-xs text-slate-500">Completed assignments</p>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Nearest Deadline</p>
+        <div class="mt-2">
+          <div id="kpiNextDeadline" class="text-lg sm:text-xl font-bold text-slate-900 truncate">No dates set</div>
+          <p id="kpiNextDeadlineSub" class="mt-1 text-xs text-slate-500 truncate">Set due dates on cards below</p>
+        </div>
+      </div>
+
+      <div class="bg-indigo-600 text-white rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-medium text-indigo-100 uppercase tracking-wider">Recommended Next Step</p>
+        <div class="mt-2">
+          <div id="kpiNextAction" class="text-sm sm:text-base font-semibold leading-snug line-clamp-2">Pick a milestone to start</div>
+          <p id="kpiNextActionCourse" class="mt-1 text-xs text-indigo-200 truncate">FYP &amp; Coursework</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs & Filters -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="inline-flex p-1 bg-slate-200/70 rounded-xl gap-1 self-start">
+        <button id="tabDashboard" type="button" class="tab-active px-4 py-1.5 rounded-lg text-sm font-medium transition">Dashboard</button>
+        <button id="tabTimeline" type="button" class="tab-inactive px-4 py-1.5 rounded-lg text-sm font-medium transition">Timeline &amp; Pace</button>
+        <button id="tabFocus" type="button" class="tab-inactive px-4 py-1.5 rounded-lg text-sm font-medium transition">Focus Queue</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="filterStatus" aria-label="Filter by status" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="all">All Statuses</option>
+          <option value="active">Active Only</option>
+          <option value="urgent">Due Soon / Overdue</option>
+          <option value="completed">Completed</option>
+        </select>
+
+        <select id="sortBy" aria-label="Sort assignments" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="dueDate">Sort: Due Date</option>
+          <option value="progressAsc">Sort: Lowest Progress</option>
+          <option value="progressDesc">Sort: Highest Progress</option>
+          <option value="priority">Sort: Priority</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Main View Container -->
+    <main id="mainContent"></main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg transition-opacity"></div>
+  </div>
+
+  <!-- Add / Edit Assignment Modal -->
+  <div id="modalOverlay" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 id="modalTitle" class="text-lg font-bold text-slate-900">Edit Assignment</h2>
+        <button id="btnCloseModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="assignmentForm" class="space-y-4">
+        <input type="hidden" id="fieldId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="fieldCode" class="block text-xs font-medium text-slate-600 mb-1">Course Code</label>
+            <input id="fieldCode" type="text" required placeholder="e.g. BKB40103" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="fieldPriority" class="block text-xs font-medium text-slate-600 mb-1">Priority</label>
+            <select id="fieldPriority" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="fieldTitle" class="block text-xs font-medium text-slate-600 mb-1">Assignment Title</label>
+          <input id="fieldTitle" type="text" required placeholder="e.g. High Voltage Insulation Report" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="fieldCourseName" class="block text-xs font-medium text-slate-600 mb-1">Course Name</label>
+            <input id="fieldCourseName" type="text" placeholder="e.g. High Voltage Engineering" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="fieldDueDate" class="block text-xs font-medium text-slate-600 mb-1">Due Date</label>
+            <input id="fieldDueDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="fieldNotes" class="block text-xs font-medium text-slate-600 mb-1">Notes / Lecturer / Submission Portal</label>
+          <textarea id="fieldNotes" rows="2" placeholder="e.g. Group of 3, submit PDF to VLE" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <button id="btnDeleteAssignment" type="button" class="px-3 py-2 rounded-xl text-sm font-medium text-rose-600 hover:bg-rose-50 transition hidden">
+            Delete
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="btnCancelModal" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">Save Changes</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Confirm Action</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600">Are you sure?</p>
+      <div class="flex justify-end gap-2">
+        <button id="btnConfirmCancel" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+        <button id="btnConfirmOk" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'unikl_sem6_assignment_tracker_v4';
+
+    const DEFAULT_ASSIGNMENTS = [
+      {
+        id: 'bkb-40403',
+        code: 'BKB40403',
+        courseName: 'Power System Control',
+        title: 'Mini Project: LFC & AVR Control Strategies (20%)',
+        dueDate: '2027-01-08',
+        priority: 'High',
+        notes: 'Lecturer: Nor Hidayah Abdul Kahar. Max 4/group. 1 Group Report (Tasks 1-3) + 1 Individual Report (Task 4). Due Fri 08/01/2027 12am; Viva Week 13.',
+        milestones: [
+          { id: 'm-40403-1', text: 'Task 1: Problem definition & technical review (LFC, AGC, PID tuning)', done: false },
+          { id: 'm-40403-2', text: 'Task 2: Single-area LFC model, Routh-Hurwitz, PI/PID & Simulink plots', done: false },
+          { id: 'm-40403-3', text: 'Task 3: AVR model, PI/PID controller & Simulink baseline vs controlled', done: false },
+          { id: 'm-40403-4', text: 'Task 5A: Group Report (Tasks 1-3, parameters, block diagrams & results)', done: false },
+          { id: 'm-40403-5', text: 'Task 5B: Individual Report (Task 4: Performance, Safety, SDG 7.1 & Limitations)', done: false },
+          { id: 'm-40403-6', text: 'Task 5: Prepare Week 13 Viva Presentation & Q&A', done: false }
+        ]
+      },
+      {
+        id: 'bkb-49803',
+        code: 'BKB49803',
+        courseName: 'Engineering Final Year Project 1',
+        title: 'FYP 1 Proposal & Progress Milestones',
+        dueDate: '2027-01-01',
+        priority: 'High',
+        notes: 'Supervisor: Mahadzir Abd Ghani. Presentation target: Week 12-13 (exact date TBC; placeholder end of Week 12).',
+        milestones: [
+          { id: 'fyp-m1', text: 'Finalize project title, problem statement & objectives', done: false },
+          { id: 'fyp-m2', text: 'Literature review (10-15 IEEE/Scopus papers)', done: false },
+          { id: 'fyp-m3', text: 'Design methodology & simulation/hardware plan', done: false },
+          { id: 'fyp-m4', text: 'Preliminary simulation / baseline results', done: false },
+          { id: 'fyp-m5', text: 'Draft FYP 1 report chapters 1-3 & supervisor review', done: false },
+          { id: 'fyp-m6', text: 'Prepare proposal defense slides & submit', done: false }
+        ]
+      },
+      {
+        id: 'bkb-41603',
+        code: 'BKB41603',
+        courseName: 'Automation & Robotics',
+        title: 'Lab Assignment: PUMA 260 Kinematics & PLC (10%)',
+        dueDate: '',
+        priority: 'High',
+        notes: 'Lecturer: Ir. Ts. Dr. Yanawati Yahya. Technical Paper format + Video Presentation (6+ cited refs). Set Oct 2026 due date.',
+        milestones: [
+          { id: 'm-41603-1', text: 'Q-A Task 1: PUMA 260 simplified kinematic diagram, DH parameters & HT matrices', done: false },
+          { id: 'm-41603-2', text: 'Q-A Task 2: MATLAB simulation & robot orientation analysis', done: false },
+          { id: 'm-41603-3', text: 'Q-B 1-2: PLC Packaging Machine (CNT 047/TIM 000) & Sequence Control', done: false },
+          { id: 'm-41603-4', text: 'Q-B 3: PLC Ladder Diagram for Water Filling & Discharging (MV1/MV2/TLB)', done: false },
+          { id: 'm-41603-5', text: 'Q-A Task 3: Technical Paper group report (6+ refs) & Video Presentation', done: false }
+        ]
+      },
+      {
+        id: 'bkb-40703',
+        code: 'BKB40703',
+        courseName: 'Electrical Protection System',
+        title: 'Protection Relay Market & Technical Analysis (a-g)',
+        dueDate: '',
+        priority: 'High',
+        notes: 'Lecturer: Ahmad Syukri Mohamad. Cover parts (a)-(g) for 8 relay types (OC, EF, Directional, Distance, Line, Busbar, Trafo Diff, Breaker Fail).',
+        milestones: [
+          { id: 'm-40703-1', text: 'Overcurrent & Earth Fault Relays: (a)-(g) brand, SLDs, terminal/output wiring & coordination', done: false },
+          { id: 'm-40703-2', text: 'Directional & Distance Relays: (a)-(g) brand, SLDs, terminal/output wiring & coordination', done: false },
+          { id: 'm-40703-3', text: 'Line Protection & Busbar Protection Relays: (a)-(g) brand, SLDs, wiring & unit protection', done: false },
+          { id: 'm-40703-4', text: 'Transformer Differential & Breaker Failure Relays: (a)-(g) brand, SLDs, wiring & BF coordination', done: false },
+          { id: 'm-40703-5', text: 'Compile datasheet references, diagrams & submit report', done: false }
+        ]
+      },
+      {
+        id: 'bkb-40303',
+        code: 'BKB40303',
+        courseName: 'Electrical Energy Utilisation',
+        title: 'Assignment 2: Preliminary Energy Audit (10%)',
+        dueDate: '',
+        priority: 'High',
+        notes: 'Lecturer: Dr. Mohd Helmy Hakimie Mohd Rozlan. Group max 5. Non-domestic LV consumer audit (Appendix A).',
+        milestones: [
+          { id: 'm-40303-1', text: 'Sec 1-2: Select LV premise, collect energy bills & company background', done: false },
+          { id: 'm-40303-2', text: 'Sec 3: Conduct on-site walk-through audit, staff interview & checklist', done: false },
+          { id: 'm-40303-3', text: 'Sec 4: Analyze energy consumption by equipment & area', done: false },
+          { id: 'm-40303-4', text: 'Sec 5: Propose no-cost & low-cost savings (% saving & payback period)', done: false },
+          { id: 'm-40303-5', text: 'Sec 6-9: Conclusion, references, Surat Pengesahan & bill appendices', done: false }
+        ]
+      },
+      {
+        id: 'bkb-40103',
+        code: 'BKB40103',
+        courseName: 'High Voltage Engineering',
+        title: 'Faraday Cage Lightning Protection Design (20%)',
+        dueDate: '2026-12-04',
+        priority: 'High',
+        notes: 'Lecturer: Ibrahim Mohamed Ali. Target: By Week 8 (adjust date if mid-sem break shifts Week 8). Group max 3.',
+        milestones: [
+          { id: 'm-40103-1', text: 'Introduction, objectives & high-rise building parameters', done: false },
+          { id: 'm-40103-2', text: 'Air termination, down-conductor & earthing calculations (real values)', done: false },
+          { id: 'm-40103-3', text: 'Software modeling / CAD figures & complete working procedure', done: false },
+          { id: 'm-40103-4', text: 'Write discussion, conclusion & submit English report', done: false }
+        ]
+      }
+    ];
+
+    let state = {
+      assignments: loadState(),
+      activeTab: 'dashboard',
+      filterStatus: 'all',
+      sortBy: 'dueDate',
+      pendingConfirm: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_ASSIGNMENTS));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.assignments));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function getProgress(a) {
+      if (!a.milestones || a.milestones.length === 0) return 0;
+      const done = a.milestones.filter(m => m.done).length;
+      return Math.round((done / a.milestones.length) * 100);
+    }
+
+    function getDaysLeft(dueDate) {
+      if (!dueDate) return null;
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const parts = dueDate.split('-').map(Number);
+      if (parts.length !== 3) return null;
+      const target = new Date(parts[0], parts[1] - 1, parts[2]);
+      return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function getStatusInfo(a) {
+      const pct = getProgress(a);
+      const days = getDaysLeft(a.dueDate);
+      if (pct === 100) {
+        return { label: 'Completed', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', bar: 'bg-emerald-500', key: 'completed' };
+      }
+      if (days !== null && days < 0) {
+        return { label: `Overdue (${Math.abs(days)}d)`, badge: 'bg-rose-50 text-rose-700 border-rose-200', bar: 'bg-rose-500', key: 'urgent' };
+      }
+      if (days !== null && days <= 3) {
+        return { label: days === 0 ? 'Due Today' : `Due in ${days}d`, badge: 'bg-amber-50 text-amber-700 border-amber-200', bar: 'bg-amber-500', key: 'urgent' };
+      }
+      if (pct > 0) {
+        return { label: 'In Progress', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', bar: 'bg-indigo-600', key: 'active' };
+      }
+      return { label: 'Not Started', badge: 'bg-slate-100 text-slate-600 border-slate-200', bar: 'bg-slate-400', key: 'active' };
+    }
+
+    function getPaceBadge(a) {
+      const pct = getProgress(a);
+      const days = getDaysLeft(a.dueDate);
+      if (pct === 100) return '<span class="text-xs font-medium text-emerald-600">Done</span>';
+      if (days === null) return '<span class="text-xs text-slate-400">No date set</span>';
+      if (days < 0) return '<span class="text-xs font-semibold text-rose-600">Behind schedule</span>';
+      if (days <= 3 && pct < 75) return '<span class="text-xs font-semibold text-amber-600">Action needed</span>';
+      if (days <= 7 && pct < 40) return '<span class="text-xs font-medium text-amber-600">Start pushing</span>';
+      return '<span class="text-xs font-medium text-emerald-600">On pace</span>';
+    }
+
+    function getFilteredSortedAssignments() {
+      let list = [...state.assignments];
+      if (state.filterStatus !== 'all') {
+        list = list.filter(a => {
+          const st = getStatusInfo(a);
+          if (state.filterStatus === 'completed') return st.key === 'completed';
+          if (state.filterStatus === 'urgent') return st.key === 'urgent';
+          if (state.filterStatus === 'active') return st.key !== 'completed';
+          return true;
+        });
+      }
+
+      const prioRank = { High: 0, Medium: 1, Low: 2 };
+      list.sort((a, b) => {
+        if (state.sortBy === 'progressAsc') return getProgress(a) - getProgress(b);
+        if (state.sortBy === 'progressDesc') return getProgress(b) - getProgress(a);
+        if (state.sortBy === 'priority') return (prioRank[a.priority] ?? 1) - (prioRank[b.priority] ?? 1);
+        // dueDate
+        const da = getDaysLeft(a.dueDate);
+        const db = getDaysLeft(b.dueDate);
+        if (da === null && db === null) return 0;
+        if (da === null) return 1;
+        if (db === null) return -1;
+        return da - db;
+      });
+      return list;
+    }
+
+    function updateKPIs() {
+      let totalM = 0;
+      let doneM = 0;
+      let completedA = 0;
+      let urgentA = 0;
+      let nearest = null;
+      let nextStep = null;
+
+      state.assignments.forEach(a => {
+        const ms = a.milestones || [];
+        totalM += ms.length;
+        const doneCount = ms.filter(m => m.done).length;
+        doneM += doneCount;
+        const pct = getProgress(a);
+        if (pct === 100) completedA++;
+        const days = getDaysLeft(a.dueDate);
+        if (pct < 100 && days !== null && days <= 3) urgentA++;
+        if (pct < 100 && days !== null) {
+          if (!nearest || days < nearest.days) {
+            nearest = { days, a };
+          }
+        }
+        if (!nextStep && pct < 100) {
+          const firstOpen = ms.find(m => !m.done);
+          if (firstOpen) {
+            nextStep = { a, milestone: firstOpen, days };
+          }
+        }
+      });
+
+      // Prefer urgent assignment for recommended next step
+      const sortedByUrgency = [...state.assignments].filter(a => getProgress(a) < 100).sort((a, b) => {
+        const da = getDaysLeft(a.dueDate);
+        const db = getDaysLeft(b.dueDate);
+        if (da === null && db === null) return 0;
+        if (da === null) return 1;
+        if (db === null) return -1;
+        return da - db;
+      });
+      if (sortedByUrgency.length > 0) {
+        const top = sortedByUrgency[0];
+        const firstOpen = (top.milestones || []).find(m => !m.done);
+        if (firstOpen) nextStep = { a: top, milestone: firstOpen, days: getDaysLeft(top.dueDate) };
+      }
+
+      const overallPct = totalM > 0 ? Math.round((doneM / totalM) * 100) : 0;
+      document.getElementById('kpiOverallPct').textContent = `${overallPct}%`;
+      document.getElementById('kpiMilestonesDone').textContent = `${doneM} / ${totalM} tasks`;
+      document.getElementById('kpiOverallBar').style.width = `${overallPct}%`;
+
+      document.getElementById('kpiCompletedCount').textContent = `${completedA} / ${state.assignments.length}`;
+      document.getElementById('kpiUrgentCount').textContent = `${urgentA} due soon`;
+
+      if (nearest) {
+        const dText = nearest.days < 0 ? `${Math.abs(nearest.days)}d overdue` : nearest.days === 0 ? 'Today' : `In ${nearest.days} days`;
+        document.getElementById('kpiNextDeadline').textContent = dText;
+        document.getElementById('kpiNextDeadlineSub').textContent = `${nearest.a.code}: ${nearest.a.title}`;
+      } else {
+        document.getElementById('kpiNextDeadline').textContent = 'No dates set';
+        document.getElementById('kpiNextDeadlineSub').textContent = 'Set due dates on cards below';
+      }
+
+      if (nextStep) {
+        document.getElementById('kpiNextAction').textContent = nextStep.milestone.text;
+        document.getElementById('kpiNextActionCourse').textContent = `${nextStep.a.code} · ${nextStep.a.courseName}`;
+      } else {
+        document.getElementById('kpiNextAction').textContent = 'All milestones completed!';
+        document.getElementById('kpiNextActionCourse').textContent = 'Great work';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderDashboard() {
+      const list = getFilteredSortedAssignments();
+      if (list.length === 0) {
+        return `<div class="bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-500">No assignments match the current filter.</div>`;
+      }
+
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          ${list.map(a => {
+            const pct = getProgress(a);
+            const st = getStatusInfo(a);
+            const prioColor = a.priority === 'High' ? 'text-rose-600 bg-rose-50' : a.priority === 'Low' ? 'text-slate-600 bg-slate-100' : 'text-amber-700 bg-amber-50';
+            return `
+              <article class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4 hover:border-slate-300 transition">
+                <div class="space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">${escapeHtml(a.code)}</span>
+                      <span class="px-2 py-0.5 rounded-lg text-xs font-medium ${prioColor}">${escapeHtml(a.priority)}</span>
+                      <span class="px-2 py-0.5 rounded-lg border text-xs font-medium ${st.badge}">${escapeHtml(st.label)}</span>
+                    </div>
+                    <button type="button" data-action="edit" data-id="${escapeHtml(a.id)}" class="text-xs font-medium text-slate-500 hover:text-indigo-600 px-2 py-1 rounded-lg hover:bg-slate-100 transition">
+                      Edit
+                    </button>
+                  </div>
+
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900 leading-snug">${escapeHtml(a.title)}</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(a.courseName)}</p>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-medium text-slate-500">Due:</span>
+                      <input type="date" data-action="due-date" data-id="${escapeHtml(a.id)}" value="${escapeHtml(a.dueDate)}" class="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500 rounded px-1" />
+                    </div>
+                    ${getPaceBadge(a)}
+                  </div>
+
+                  <div>
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                      <span class="font-medium text-slate-600">Progress</span>
+                      <span class="font-bold text-slate-900">${pct}%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                      <div class="${st.bar} h-2 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                    </div>
+                  </div>
+
+                  <!-- Milestones -->
+                  <div class="space-y-1.5 pt-1">
+                    ${(a.milestones || []).map(m => `
+                      <div class="flex items-start justify-between gap-2 group">
+                        <label class="flex items-start gap-2 cursor-pointer text-xs sm:text-sm flex-1">
+                          <input type="checkbox" data-action="toggle-milestone" data-id="${escapeHtml(a.id)}" data-mid="${escapeHtml(m.id)}" ${m.done ? 'checked' : ''} class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                          <span class="${m.done ? 'line-through text-slate-400' : 'text-slate-700'}">${escapeHtml(m.text)}</span>
+                        </label>
+                        <button type="button" data-action="delete-milestone" data-id="${escapeHtml(a.id)}" data-mid="${escapeHtml(m.id)}" title="Remove step" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-600 text-xs px-1 transition">&times;</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Add step inline -->
+                <div class="pt-3 border-t border-slate-100 space-y-2">
+                  <form data-action="add-milestone" data-id="${escapeHtml(a.id)}" class="flex gap-1.5">
+                    <input type="text" name="stepText" placeholder="Add milestone step..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">+ Add</button>
+                  </form>
+                  ${a.notes ? `<p class="text-[11px] text-slate-500 leading-relaxed">${escapeHtml(a.notes)}</p>` : ''}
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderTimeline() {
+      const list = getFilteredSortedAssignments();
+      return `
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-100">
+            <h2 class="text-base font-bold text-slate-900">Deadlines &amp; Completion Pace</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Set due dates directly in any row to order your semester schedule.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                  <th class="py-3 px-4">Course</th>
+                  <th class="py-3 px-4">Assignment</th>
+                  <th class="py-3 px-4">Due Date</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 w-48">Progress</th>
+                  <th class="py-3 px-4">Pace</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-sm">
+                ${list.map(a => {
+                  const pct = getProgress(a);
+                  const st = getStatusInfo(a);
+                  return `
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="py-3.5 px-4 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(a.code)}</td>
+                      <td class="py-3.5 px-4">
+                        <div class="font-medium text-slate-900">${escapeHtml(a.title)}</div>
+                        <div class="text-xs text-slate-500">${escapeHtml(a.courseName)}</div>
+                      </td>
+                      <td class="py-3.5 px-4 whitespace-nowrap">
+                        <input type="date" data-action="due-date" data-id="${escapeHtml(a.id)}" value="${escapeHtml(a.dueDate)}" class="px-2 py-1 rounded-lg border border-slate-200 text-xs text-slate-700" />
+                      </td>
+                      <td class="py-3.5 px-4 whitespace-nowrap">
+                        <span class="px-2 py-0.5 rounded-lg border text-xs font-medium ${st.badge}">${escapeHtml(st.label)}</span>
+                      </td>
+                      <td class="py-3.5 px-4">
+                        <div class="flex items-center gap-2">
+                          <div class="flex-1 bg-slate-100 rounded-full h-2 overflow-hidden">
+                            <div class="${st.bar} h-2 rounded-full" style="width: ${pct}%"></div>
+                          </div>
+                          <span class="text-xs font-semibold text-slate-700 w-9 text-right">${pct}%</span>
+                        </div>
+                      </td>
+                      <td class="py-3.5 px-4 whitespace-nowrap">${getPaceBadge(a)}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFocusQueue() {
+      const openTasks = [];
+      const sorted = getFilteredSortedAssignments();
+      sorted.forEach(a => {
+        const days = getDaysLeft(a.dueDate);
+        (a.milestones || []).forEach(m => {
+          if (!m.done) {
+            openTasks.push({ a, m, days });
+          }
+        });
+      });
+
+      if (openTasks.length === 0) {
+        return `<div class="bg-white border border-slate-200 rounded-2xl p-10 text-center text-emerald-600 font-medium">All milestones across your assignments are completed!</div>`;
+      }
+
+      return `
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Focus Queue (${openTasks.length} remaining steps)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Work top-to-bottom based on your upcoming deadlines and priority.</p>
+          </div>
+          <div class="divide-y divide-slate-100">
+            ${openTasks.map(({ a, m, days }) => {
+              const dueLabel = days === null ? 'No date set' : days < 0 ? `${Math.abs(days)}d overdue` : days === 0 ? 'Due today' : `${days}d left`;
+              return `
+                <label class="flex items-center justify-between gap-4 py-3 cursor-pointer hover:bg-slate-50 px-2 rounded-xl transition">
+                  <div class="flex items-start gap-3">
+                    <input type="checkbox" data-action="toggle-milestone" data-id="${escapeHtml(a.id)}" data-mid="${escapeHtml(m.id)}" class="mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                    <div>
+                      <div class="text-sm font-medium text-slate-900">${escapeHtml(m.text)}</div>
+                      <div class="text-xs text-slate-500">${escapeHtml(a.code)} &middot; ${escapeHtml(a.title)}</div>
+                    </div>
+                  </div>
+                  <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 whitespace-nowrap">${dueLabel}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      updateKPIs();
+      const main = document.getElementById('mainContent');
+      if (state.activeTab === 'dashboard') main.innerHTML = renderDashboard();
+      else if (state.activeTab === 'timeline') main.innerHTML = renderTimeline();
+      else main.innerHTML = renderFocusQueue();
+
+      ['dashboard', 'timeline', 'focus'].forEach(t => {
+        const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (t === state.activeTab) {
+          btn.className = 'tab-active px-4 py-1.5 rounded-lg text-sm font-medium transition';
+        } else {
+          btn.className = 'tab-inactive px-4 py-1.5 rounded-lg text-sm font-medium transition';
+        }
+      });
+    }
+
+    function openModal(assignment) {
+      const isNew = !assignment;
+      document.getElementById('modalTitle').textContent = isNew ? 'Add Assignment' : `Edit ${assignment.code}`;
+      document.getElementById('fieldId').value = assignment ? assignment.id : '';
+      document.getElementById('fieldCode').value = assignment ? assignment.code : '';
+      document.getElementById('fieldTitle').value = assignment ? assignment.title : '';
+      document.getElementById('fieldCourseName').value = assignment ? assignment.courseName : '';
+      document.getElementById('fieldDueDate').value = assignment ? assignment.dueDate : '';
+      document.getElementById('fieldPriority').value = assignment ? assignment.priority : 'Medium';
+      document.getElementById('fieldNotes').value = assignment ? assignment.notes : '';
+
+      const delBtn = document.getElementById('btnDeleteAssignment');
+      if (isNew) delBtn.classList.add('hidden');
+      else delBtn.classList.remove('hidden');
+
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
+
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      state.pendingConfirm = onConfirm;
+      document.getElementById('confirmOverlay').classList.remove('hidden');
+    }
+
+    function closeConfirm() {
+      document.getElementById('confirmOverlay').classList.add('hidden');
+      state.pendingConfirm = null;
+    }
+
+    // Event Delegation on Main Content
+    document.getElementById('mainContent').addEventListener('change', (e) => {
+      const target = e.target;
+      const action = target.dataset.action;
+      const id = target.dataset.id;
+      if (action === 'toggle-milestone') {
+        const mid = target.dataset.mid;
+        const a = state.assignments.find(x => x.id === id);
+        if (a) {
+          const m = a.milestones.find(x => x.id === mid);
+          if (m) {
+            m.done = target.checked;
+            saveState();
+            render();
+          }
+        }
+      } else if (action === 'due-date') {
+        const a = state.assignments.find(x => x.id === id);
+        if (a) {
+          a.dueDate = target.value;
+          saveState();
+          render();
+          showToast(`Updated due date for ${a.code}`);
+        }
+      }
+    });
+
+    document.getElementById('mainContent').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      if (action === 'edit') {
+        const a = state.assignments.find(x => x.id === id);
+        if (a) openModal(a);
+      } else if (action === 'delete-milestone') {
+        const mid = btn.dataset.mid;
+        const a = state.assignments.find(x => x.id === id);
+        if (a) {
+          a.milestones = a.milestones.filter(m => m.id !== mid);
+          saveState();
+          render();
+        }
+      }
+    });
+
+    document.getElementById('mainContent').addEventListener('submit', (e) => {
+      const form = e.target;
+      if (form.dataset.action === 'add-milestone') {
+        e.preventDefault();
+        const id = form.dataset.id;
+        const input = form.querySelector('input[name="stepText"]');
+        const text = input.value.trim();
+        if (!text) return;
+        const a = state.assignments.find(x => x.id === id);
+        if (a) {
+          a.milestones.push({ id: 'm-' + Date.now(), text, done: false });
+          saveState();
+          render();
+          showToast(`Added step to ${a.code}`);
+        }
+      }
+    });
+
+    // Tabs & Filters
+    document.getElementById('tabDashboard').addEventListener('click', () => { state.activeTab = 'dashboard'; render(); });
+    document.getElementById('tabTimeline').addEventListener('click', () => { state.activeTab = 'timeline'; render(); });
+    document.getElementById('tabFocus').addEventListener('click', () => { state.activeTab = 'focus'; render(); });
+    document.getElementById('filterStatus').addEventListener('change', (e) => { state.filterStatus = e.target.value; render(); });
+    document.getElementById('sortBy').addEventListener('change', (e) => { state.sortBy = e.target.value; render(); });
+
+    // Header Actions
+    document.getElementById('btnAddAssignment').addEventListener('click', () => openModal(null));
+    document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+    document.getElementById('btnCancelModal').addEventListener('click', closeModal);
+
+    document.getElementById('assignmentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('fieldId').value;
+      const code = document.getElementById('fieldCode').value.trim();
+      const title = document.getElementById('fieldTitle').value.trim();
+      const courseName = document.getElementById('fieldCourseName').value.trim();
+      const dueDate = document.getElementById('fieldDueDate').value;
+      const priority = document.getElementById('fieldPriority').value;
+      const notes = document.getElementById('fieldNotes').value.trim();
+
+      if (id) {
+        const a = state.assignments.find(x => x.id === id);
+        if (a) {
+          a.code = code;
+          a.title = title;
+          a.courseName = courseName;
+          a.dueDate = dueDate;
+          a.priority = priority;
+          a.notes = notes;
+        }
+        showToast(`Saved ${code}`);
+      } else {
+        state.assignments.push({
+          id: 'a-' + Date.now(),
+          code,
+          title,
+          courseName,
+          dueDate,
+          priority,
+          notes,
+          milestones: [
+            { id: 'm-' + Date.now() + '-1', text: 'Review assignment brief', done: false },
+            { id: 'm-' + Date.now() + '-2', text: 'Complete draft / calculations', done: false },
+            { id: 'm-' + Date.now() + '-3', text: 'Final check & submit', done: false }
+          ]
+        });
+        showToast(`Added ${code}`);
+      }
+      saveState();
+      closeModal();
+      render();
+    });
+
+    document.getElementById('btnDeleteAssignment').addEventListener('click', () => {
+      const id = document.getElementById('fieldId').value;
+      const a = state.assignments.find(x => x.id === id);
+      if (!a) return;
+      openConfirm('Delete Assignment', `Remove "${a.code}: ${a.title}" from your tracker?`, () => {
+        state.assignments = state.assignments.filter(x => x.id !== id);
+        saveState();
+        closeModal();
+        render();
+        showToast(`Deleted ${a.code}`);
+      });
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      openConfirm('Reset Tracker', 'Reset all 6 assignments and milestones back to default?', () => {
+        state.assignments = JSON.parse(JSON.stringify(DEFAULT_ASSIGNMENTS));
+        saveState();
+        render();
+        showToast('Tracker reset to defaults');
+      });
+    });
+
+    document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+    document.getElementById('btnConfirmOk').addEventListener('click', () => {
+      if (state.pendingConfirm) state.pendingConfirm();
+      closeConfirm();
+    });
+
+    document.getElementById('btnExport').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state.assignments, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'assignment_tracker_backup.json';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Exported tracker JSON');
+    });
+
+    document.getElementById('inputImport').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed)) {
+            state.assignments = parsed;
+            saveState();
+            render();
+            showToast('Imported tracker data');
+          } else {
+            showToast('Invalid JSON format');
+          }
+        } catch (err) {
+          showToast('Could not read JSON file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    render();
+  </script>
+</body>
+</html>
