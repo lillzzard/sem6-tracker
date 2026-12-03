@@ -1,64 +1,86 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Sem 6 Tracker" />
   <title>Assignment, FYP &amp; First Class Tracker</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top center, rgba(79, 70, 229, 0.18), transparent 45%), #020617;
+      color-scheme: dark;
     }
     .tab-active {
-      background-color: #0f172a;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
       color: #ffffff;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
     }
     .tab-inactive {
-      background-color: #ffffff;
-      color: #475569;
+      background-color: transparent;
+      color: #94a3b8;
     }
     .tab-inactive:hover {
-      background-color: #f1f5f9;
-      color: #0f172a;
+      background-color: rgba(30, 41, 59, 0.8);
+      color: #f8fafc;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      opacity: 0.7;
+      cursor: pointer;
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
     <!-- Header -->
-    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-      <div>
-        <div class="flex items-center gap-2.5">
-          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold text-sm shadow-sm">
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl p-5 shadow-lg">
+      <div class="space-y-2">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white font-extrabold text-sm shadow-lg shadow-indigo-500/25">
             EE
           </span>
           <div>
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Assignment, FYP &amp; First Class Tracker</h1>
-            <p class="text-xs sm:text-sm text-slate-500">UniKL BMI &middot; Semester 6 &middot; Current CGPA 3.36 &rarr; Target 3.50+</p>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Assignment, FYP &amp; First Class HQ</h1>
+            <p class="text-xs sm:text-sm text-slate-400">UniKL BMI &middot; Semester 6 &middot; <span id="quoteBanner" class="text-indigo-300 font-medium">One milestone at a time &rarr; 3.50+</span></p>
+          </div>
+        </div>
+
+        <!-- XP & Level Strip -->
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <span id="xpBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
+            Lv 1 &middot; Grid Rookie
+          </span>
+          <div class="flex items-center gap-2 min-w-[160px]">
+            <div class="w-28 bg-slate-800 rounded-full h-2 overflow-hidden">
+              <div id="xpBar" class="bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <span id="xpText" class="text-xs font-medium text-slate-400 tabular-nums">0 XP</span>
           </div>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btnAddAssignment" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition shadow-sm">
+        <button id="btnAddAssignment" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition shadow-md shadow-indigo-600/25">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
           Add Assignment
         </button>
-        <button id="btnExport" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-sm font-medium transition">
+        <button id="btnExport" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-medium transition">
           Export JSON
         </button>
-        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-sm font-medium transition cursor-pointer">
+        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-medium transition cursor-pointer">
           Import
           <input id="inputImport" type="file" accept=".json,application/json" class="hidden" />
         </label>
-        <button id="btnReset" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 text-sm font-medium transition">
+        <button id="btnReset" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-950/60 text-rose-400 border border-slate-700 text-sm font-medium transition">
           Reset
         </button>
       </div>
@@ -66,36 +88,36 @@
 
     <!-- KPI Row -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Overall Progress</p>
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Overall Progress</p>
         <div class="mt-2 flex items-baseline justify-between">
-          <span id="kpiOverallPct" class="text-2xl sm:text-3xl font-bold text-slate-900">0%</span>
-          <span id="kpiMilestonesDone" class="text-xs font-medium text-slate-500">0 / 0 tasks</span>
+          <span id="kpiOverallPct" class="text-2xl sm:text-3xl font-bold text-white tabular-nums">0%</span>
+          <span id="kpiMilestonesDone" class="text-xs font-medium text-slate-400 tabular-nums">0 / 0 tasks</span>
         </div>
-        <div class="mt-3 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-          <div id="kpiOverallBar" class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        <div class="mt-3 w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+          <div id="kpiOverallBar" class="bg-gradient-to-r from-indigo-500 to-cyan-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
         </div>
       </div>
 
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Projected Final CGPA</p>
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Projected Final CGPA</p>
         <div class="mt-2 flex items-baseline justify-between">
-          <span id="kpiFinalCgpa" class="text-2xl sm:text-3xl font-bold text-emerald-600">3.52</span>
-          <span id="kpiClassBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">First Class</span>
+          <span id="kpiFinalCgpa" class="text-2xl sm:text-3xl font-bold text-emerald-400 tabular-nums">3.52</span>
+          <span id="kpiClassBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">First Class</span>
         </div>
-        <p id="kpiCgpaSub" class="mt-3 text-xs text-slate-500">From 3.36 (73 cr) + 31 cr left</p>
+        <p id="kpiCgpaSub" class="mt-3 text-xs text-slate-400">From 3.36 (73 cr) + 31 cr left</p>
       </div>
 
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Nearest Deadline</p>
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Nearest Deadline</p>
         <div class="mt-2">
-          <div id="kpiNextDeadline" class="text-lg sm:text-xl font-bold text-slate-900 truncate">No dates set</div>
-          <p id="kpiNextDeadlineSub" class="mt-1 text-xs text-slate-500 truncate">Set due dates on cards below</p>
+          <div id="kpiNextDeadline" class="text-lg sm:text-xl font-bold text-white truncate">No dates set</div>
+          <p id="kpiNextDeadlineSub" class="mt-1 text-xs text-slate-400 truncate">Set due dates on cards below</p>
         </div>
       </div>
 
-      <div class="bg-indigo-600 text-white rounded-2xl p-4 shadow-sm">
-        <p class="text-xs font-medium text-indigo-100 uppercase tracking-wider">Recommended Next Step</p>
+      <div class="bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-2xl p-4 shadow-lg shadow-indigo-900/30 border border-indigo-400/20">
+        <p class="text-xs font-medium text-indigo-100 uppercase tracking-wider">Next Mission</p>
         <div class="mt-2">
           <div id="kpiNextAction" class="text-sm sm:text-base font-semibold leading-snug line-clamp-2">Pick a milestone to start</div>
           <p id="kpiNextActionCourse" class="mt-1 text-xs text-indigo-200 truncate">FYP &amp; Coursework</p>
@@ -105,7 +127,7 @@
 
     <!-- Navigation Tabs & Filters -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="inline-flex flex-wrap p-1 bg-slate-200/70 rounded-xl gap-1 self-start">
+      <div class="inline-flex flex-wrap p-1 bg-slate-900 border border-slate-800 rounded-xl gap-1 self-start">
         <button id="tabDashboard" type="button" class="tab-active px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Dashboard</button>
         <button id="tabTimeline" type="button" class="tab-inactive px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Timeline &amp; Pace</button>
         <button id="tabFocus" type="button" class="tab-inactive px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Focus Queue</button>
@@ -113,14 +135,14 @@
       </div>
 
       <div id="filterControls" class="flex flex-wrap items-center gap-2">
-        <select id="filterStatus" aria-label="Filter by status" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <select id="filterStatus" aria-label="Filter by status" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
           <option value="all">All Statuses</option>
           <option value="active">Active Only</option>
           <option value="urgent">Due Soon / Overdue</option>
           <option value="completed">Completed</option>
         </select>
 
-        <select id="sortBy" aria-label="Sort assignments" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <select id="sortBy" aria-label="Sort assignments" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
           <option value="dueDate">Sort: Due Date</option>
           <option value="progressAsc">Sort: Lowest Progress</option>
           <option value="progressDesc">Sort: Highest Progress</option>
@@ -133,15 +155,15 @@
     <main id="mainContent"></main>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg transition-opacity"></div>
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-indigo-600 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xl border border-indigo-400/30 transition-opacity"></div>
   </div>
 
   <!-- Add / Edit Assignment Modal -->
-  <div id="modalOverlay" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+  <div id="modalOverlay" class="fixed inset-0 z-40 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-800 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h2 id="modalTitle" class="text-lg font-bold text-slate-900">Edit Assignment</h2>
-        <button id="btnCloseModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+        <h2 id="modalTitle" class="text-lg font-bold text-white">Edit Assignment</h2>
+        <button id="btnCloseModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
@@ -150,12 +172,12 @@
         <input type="hidden" id="fieldId" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="fieldCode" class="block text-xs font-medium text-slate-600 mb-1">Course Code</label>
-            <input id="fieldCode" type="text" required placeholder="e.g. BKB40103" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label for="fieldCode" class="block text-xs font-medium text-slate-400 mb-1">Course Code</label>
+            <input id="fieldCode" type="text" required placeholder="e.g. BKB40103" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div>
-            <label for="fieldPriority" class="block text-xs font-medium text-slate-600 mb-1">Priority</label>
-            <select id="fieldPriority" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <label for="fieldPriority" class="block text-xs font-medium text-slate-400 mb-1">Priority</label>
+            <select id="fieldPriority" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="High">High</option>
               <option value="Medium">Medium</option>
               <option value="Low">Low</option>
@@ -164,33 +186,33 @@
         </div>
 
         <div>
-          <label for="fieldTitle" class="block text-xs font-medium text-slate-600 mb-1">Assignment Title</label>
-          <input id="fieldTitle" type="text" required placeholder="e.g. High Voltage Insulation Report" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label for="fieldTitle" class="block text-xs font-medium text-slate-400 mb-1">Assignment Title</label>
+          <input id="fieldTitle" type="text" required placeholder="e.g. High Voltage Insulation Report" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="fieldCourseName" class="block text-xs font-medium text-slate-600 mb-1">Course Name</label>
-            <input id="fieldCourseName" type="text" placeholder="e.g. High Voltage Engineering" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label for="fieldCourseName" class="block text-xs font-medium text-slate-400 mb-1">Course Name</label>
+            <input id="fieldCourseName" type="text" placeholder="e.g. High Voltage Engineering" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div>
-            <label for="fieldDueDate" class="block text-xs font-medium text-slate-600 mb-1">Due Date</label>
-            <input id="fieldDueDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label for="fieldDueDate" class="block text-xs font-medium text-slate-400 mb-1">Due Date</label>
+            <input id="fieldDueDate" type="date" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
 
         <div>
-          <label for="fieldNotes" class="block text-xs font-medium text-slate-600 mb-1">Notes / Lecturer / Submission Portal</label>
-          <textarea id="fieldNotes" rows="2" placeholder="e.g. Group of 3, submit PDF to VLE" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <label for="fieldNotes" class="block text-xs font-medium text-slate-400 mb-1">Notes / Lecturer / Submission Portal</label>
+          <textarea id="fieldNotes" rows="2" placeholder="e.g. Group of 3, submit PDF to VLE" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
         </div>
 
-        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-          <button id="btnDeleteAssignment" type="button" class="px-3 py-2 rounded-xl text-sm font-medium text-rose-600 hover:bg-rose-50 transition hidden">
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+          <button id="btnDeleteAssignment" type="button" class="px-3 py-2 rounded-xl text-sm font-medium text-rose-400 hover:bg-rose-950/60 transition hidden">
             Delete
           </button>
           <div class="flex items-center gap-2 ml-auto">
-            <button id="btnCancelModal" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Cancel</button>
-            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">Save Changes</button>
+            <button id="btnCancelModal" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800 transition">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-sm">Save Changes</button>
           </div>
         </div>
       </form>
@@ -198,19 +220,35 @@
   </div>
 
   <!-- Confirmation Modal -->
-  <div id="confirmOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4">
-      <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Confirm Action</h3>
-      <p id="confirmMessage" class="text-sm text-slate-600">Are you sure?</p>
+  <div id="confirmOverlay" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-800 space-y-4">
+      <h3 id="confirmTitle" class="text-base font-bold text-white">Confirm Action</h3>
+      <p id="confirmMessage" class="text-sm text-slate-300">Are you sure?</p>
       <div class="flex justify-end gap-2">
-        <button id="btnConfirmCancel" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Cancel</button>
-        <button id="btnConfirmOk" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white transition">Confirm</button>
+        <button id="btnConfirmCancel" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800 transition">Cancel</button>
+        <button id="btnConfirmOk" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-500 text-white transition">Confirm</button>
       </div>
     </div>
   </div>
 
   <script>
     const STORAGE_KEY = 'unikl_sem6_assignment_tracker_v6';
+
+    const PEP_QUOTES = [
+      'One milestone at a time → 3.50+',
+      'Assignments lock your carry mark before finals',
+      'Small daily wins beat 4 AM panic',
+      'Protect FYP 2 (5 credits) & never drop below A-',
+      'RM 4,900 MARA savings on the line — you got this'
+    ];
+
+    const RANKS = [
+      { minXp: 0, title: 'Lv 1 · Grid Rookie' },
+      { minXp: 150, title: 'Lv 2 · Circuit Builder' },
+      { minXp: 350, title: 'Lv 3 · Power Specialist' },
+      { minXp: 600, title: 'Lv 4 · First Class Contender' },
+      { minXp: 900, title: 'Lv 5 · Ir. Legend' }
+    ];
 
     const GRADE_OPTIONS = [
       { label: 'A (4.00)', value: 4.00, short: 'A' },
@@ -395,6 +433,17 @@
       } catch (e) {}
     }
 
+    function fireConfetti(big) {
+      if (typeof confetti !== 'function') return;
+      try {
+        confetti({
+          particleCount: big ? 90 : 30,
+          spread: big ? 75 : 50,
+          origin: { y: 0.7 }
+        });
+      } catch (e) {}
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -423,29 +472,29 @@
       const pct = getProgress(a);
       const days = getDaysLeft(a.dueDate);
       if (pct === 100) {
-        return { label: 'Completed', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', bar: 'bg-emerald-500', key: 'completed' };
+        return { label: 'Completed', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', bar: 'bg-emerald-400', key: 'completed' };
       }
       if (days !== null && days < 0) {
-        return { label: `Overdue (${Math.abs(days)}d)`, badge: 'bg-rose-50 text-rose-700 border-rose-200', bar: 'bg-rose-500', key: 'urgent' };
+        return { label: `Overdue (${Math.abs(days)}d)`, badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30', bar: 'bg-rose-500', key: 'urgent' };
       }
       if (days !== null && days <= 3) {
-        return { label: days === 0 ? 'Due Today' : `Due in ${days}d`, badge: 'bg-amber-50 text-amber-700 border-amber-200', bar: 'bg-amber-500', key: 'urgent' };
+        return { label: days === 0 ? 'Due Today' : `Due in ${days}d`, badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30', bar: 'bg-amber-400', key: 'urgent' };
       }
       if (pct > 0) {
-        return { label: 'In Progress', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', bar: 'bg-indigo-600', key: 'active' };
+        return { label: 'In Progress', badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30', bar: 'bg-indigo-500', key: 'active' };
       }
-      return { label: 'Not Started', badge: 'bg-slate-100 text-slate-600 border-slate-200', bar: 'bg-slate-400', key: 'active' };
+      return { label: 'Not Started', badge: 'bg-slate-800 text-slate-400 border-slate-700', bar: 'bg-slate-600', key: 'active' };
     }
 
     function getPaceBadge(a) {
       const pct = getProgress(a);
       const days = getDaysLeft(a.dueDate);
-      if (pct === 100) return '<span class="text-xs font-medium text-emerald-600">Done</span>';
-      if (days === null) return '<span class="text-xs text-slate-400">No date set</span>';
-      if (days < 0) return '<span class="text-xs font-semibold text-rose-600">Behind schedule</span>';
-      if (days <= 3 && pct < 75) return '<span class="text-xs font-semibold text-amber-600">Action needed</span>';
-      if (days <= 7 && pct < 40) return '<span class="text-xs font-medium text-amber-600">Start pushing</span>';
-      return '<span class="text-xs font-medium text-emerald-600">On pace</span>';
+      if (pct === 100) return '<span class="text-xs font-semibold text-emerald-400">Done</span>';
+      if (days === null) return '<span class="text-xs text-slate-500">No date set</span>';
+      if (days < 0) return '<span class="text-xs font-semibold text-rose-400">Behind schedule</span>';
+      if (days <= 3 && pct < 75) return '<span class="text-xs font-semibold text-amber-400">Action needed</span>';
+      if (days <= 7 && pct < 40) return '<span class="text-xs font-medium text-amber-300">Start pushing</span>';
+      return '<span class="text-xs font-medium text-emerald-400">On pace</span>';
     }
 
     function getTargetLabelForCode(code) {
@@ -529,6 +578,7 @@
     function updateKPIs() {
       let totalM = 0;
       let doneM = 0;
+      let completedA = 0;
       let nearest = null;
       let nextStep = null;
 
@@ -537,6 +587,7 @@
         totalM += ms.length;
         doneM += ms.filter(m => m.done).length;
         const pct = getProgress(a);
+        if (pct === 100) completedA++;
         const days = getDaysLeft(a.dueDate);
         if (pct < 100 && days !== null) {
           if (!nearest || days < nearest.days) {
@@ -544,6 +595,20 @@
           }
         }
       });
+
+      const xp = doneM * 25 + completedA * 100;
+      let rank = RANKS[0];
+      let nextRankXp = RANKS[1].minXp;
+      for (let i = 0; i < RANKS.length; i++) {
+        if (xp >= RANKS[i].minXp) {
+          rank = RANKS[i];
+          nextRankXp = RANKS[i + 1] ? RANKS[i + 1].minXp : RANKS[i].minXp + 300;
+        }
+      }
+      const xpPct = Math.min(100, Math.round(((xp - rank.minXp) / Math.max(1, nextRankXp - rank.minXp)) * 100));
+      document.getElementById('xpBadge').textContent = rank.title;
+      document.getElementById('xpBar').style.width = `${xpPct}%`;
+      document.getElementById('xpText').textContent = `${xp} XP`;
 
       const sortedByUrgency = [...state.assignments].filter(a => getProgress(a) < 100).sort((a, b) => {
         const da = getDaysLeft(a.dueDate);
@@ -569,12 +634,12 @@
       const badgeEl = document.getElementById('kpiClassBadge');
       cgpaEl.textContent = cgpa.finalCgpa.toFixed(2);
       if (cgpa.isFirstClass) {
-        cgpaEl.className = 'text-2xl sm:text-3xl font-bold text-emerald-600';
-        badgeEl.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
+        cgpaEl.className = 'text-2xl sm:text-3xl font-bold text-emerald-400 tabular-nums';
+        badgeEl.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
         badgeEl.textContent = 'First Class';
       } else {
-        cgpaEl.className = 'text-2xl sm:text-3xl font-bold text-amber-600';
-        badgeEl.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700';
+        cgpaEl.className = 'text-2xl sm:text-3xl font-bold text-amber-400 tabular-nums';
+        badgeEl.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
         badgeEl.textContent = '2nd Upper';
       }
       document.getElementById('kpiCgpaSub').textContent = `Need ${cgpa.minAvgNeeded.toFixed(2)} avg GPA (${cgpa.remCalcCredits} cr)`;
@@ -608,7 +673,7 @@
     function renderDashboard() {
       const list = getFilteredSortedAssignments();
       if (list.length === 0) {
-        return `<div class="bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-500">No assignments match the current filter.</div>`;
+        return `<div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-10 text-center text-slate-400">No assignments match the current filter.</div>`;
       }
 
       return `
@@ -617,40 +682,40 @@
             const pct = getProgress(a);
             const st = getStatusInfo(a);
             const targetGrade = getTargetLabelForCode(a.code);
-            const prioColor = a.priority === 'High' ? 'text-rose-600 bg-rose-50' : a.priority === 'Low' ? 'text-slate-600 bg-slate-100' : 'text-amber-700 bg-amber-50';
+            const prioColor = a.priority === 'High' ? 'text-rose-300 bg-rose-500/15' : a.priority === 'Low' ? 'text-slate-300 bg-slate-800' : 'text-amber-300 bg-amber-500/15';
             return `
-              <article class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4 hover:border-slate-300 transition">
+              <article class="bg-slate-900/85 border border-slate-800 rounded-2xl p-5 shadow-md flex flex-col justify-between gap-4 hover:border-indigo-500/40 transition">
                 <div class="space-y-3">
                   <div class="flex items-start justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">${escapeHtml(a.code)}</span>
-                      ${targetGrade ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold">Target: ${escapeHtml(targetGrade)}</span>` : `<span class="px-2 py-0.5 rounded-lg text-xs font-medium ${prioColor}">${escapeHtml(a.priority)}</span>`}
+                      <span class="px-2.5 py-0.5 rounded-lg bg-slate-800 text-indigo-300 border border-slate-700 text-xs font-bold">${escapeHtml(a.code)}</span>
+                      ${targetGrade ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-xs font-semibold">Target: ${escapeHtml(targetGrade)}</span>` : `<span class="px-2 py-0.5 rounded-lg text-xs font-medium ${prioColor}">${escapeHtml(a.priority)}</span>`}
                       <span class="px-2 py-0.5 rounded-lg border text-xs font-medium ${st.badge}">${escapeHtml(st.label)}</span>
                     </div>
-                    <button type="button" data-action="edit" data-id="${escapeHtml(a.id)}" class="text-xs font-medium text-slate-500 hover:text-indigo-600 px-2 py-1 rounded-lg hover:bg-slate-100 transition">
+                    <button type="button" data-action="edit" data-id="${escapeHtml(a.id)}" class="text-xs font-medium text-slate-400 hover:text-indigo-300 px-2 py-1 rounded-lg hover:bg-slate-800 transition">
                       Edit
                     </button>
                   </div>
 
                   <div>
-                    <h3 class="text-base font-bold text-slate-900 leading-snug">${escapeHtml(a.title)}</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(a.courseName)}</p>
+                    <h3 class="text-base font-bold text-white leading-snug">${escapeHtml(a.title)}</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(a.courseName)}</p>
                   </div>
 
-                  <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
+                  <div class="flex items-center justify-between gap-2 bg-slate-950/70 rounded-xl px-3 py-2 border border-slate-800">
                     <div class="flex items-center gap-2">
-                      <span class="text-xs font-medium text-slate-500">Due:</span>
-                      <input type="date" data-action="due-date" data-id="${escapeHtml(a.id)}" value="${escapeHtml(a.dueDate)}" class="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500 rounded px-1" />
+                      <span class="text-xs font-medium text-slate-400">Due:</span>
+                      <input type="date" data-action="due-date" data-id="${escapeHtml(a.id)}" value="${escapeHtml(a.dueDate)}" class="bg-transparent text-xs font-semibold text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 rounded px-1" />
                     </div>
                     ${getPaceBadge(a)}
                   </div>
 
                   <div>
                     <div class="flex items-center justify-between text-xs mb-1.5">
-                      <span class="font-medium text-slate-600">Progress</span>
-                      <span class="font-bold text-slate-900">${pct}%</span>
+                      <span class="font-medium text-slate-400">Progress</span>
+                      <span class="font-bold text-white tabular-nums">${pct}%</span>
                     </div>
-                    <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
                       <div class="${st.bar} h-2 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
                     </div>
                   </div>
@@ -659,21 +724,21 @@
                     ${(a.milestones || []).map(m => `
                       <div class="flex items-start justify-between gap-2 group">
                         <label class="flex items-start gap-2 cursor-pointer text-xs sm:text-sm flex-1">
-                          <input type="checkbox" data-action="toggle-milestone" data-id="${escapeHtml(a.id)}" data-mid="${escapeHtml(m.id)}" ${m.done ? 'checked' : ''} class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                          <span class="${m.done ? 'line-through text-slate-400' : 'text-slate-700'}">${escapeHtml(m.text)}</span>
+                          <input type="checkbox" data-action="toggle-milestone" data-id="${escapeHtml(a.id)}" data-mid="${escapeHtml(m.id)}" ${m.done ? 'checked' : ''} class="mt-0.5 rounded border-slate-600 bg-slate-950 text-indigo-500 focus:ring-indigo-500" />
+                          <span class="${m.done ? 'line-through text-slate-500' : 'text-slate-200'}">${escapeHtml(m.text)}</span>
                         </label>
-                        <button type="button" data-action="delete-milestone" data-id="${escapeHtml(a.id)}" data-mid="${escapeHtml(m.id)}" title="Remove step" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-600 text-xs px-1 transition">&times;</button>
+                        <button type="button" data-action="delete-milestone" data-id="${escapeHtml(a.id)}" data-mid="${escapeHtml(m.id)}" title="Remove step" class="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-rose-400 text-xs px-1 transition">&times;</button>
                       </div>
                     `).join('')}
                   </div>
                 </div>
 
-                <div class="pt-3 border-t border-slate-100 space-y-2">
+                <div class="pt-3 border-t border-slate-800 space-y-2">
                   <form data-action="add-milestone" data-id="${escapeHtml(a.id)}" class="flex gap-1.5">
-                    <input type="text" name="stepText" placeholder="Add milestone step..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                    <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">+ Add</button>
+                    <input type="text" name="stepText" placeholder="Add milestone step..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition">+ Add</button>
                   </form>
-                  ${a.notes ? `<p class="text-[11px] text-slate-500 leading-relaxed">${escapeHtml(a.notes)}</p>` : ''}
+                  ${a.notes ? `<p class="text-[11px] text-slate-400 leading-relaxed">${escapeHtml(a.notes)}</p>` : ''}
                 </div>
               </article>
             `;
@@ -685,15 +750,15 @@
     function renderTimeline() {
       const list = getFilteredSortedAssignments();
       return `
-        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-          <div class="p-5 border-b border-slate-100">
-            <h2 class="text-base font-bold text-slate-900">Deadlines &amp; Completion Pace</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Set due dates directly in any row to order your semester schedule.</p>
+        <div class="bg-slate-900/85 border border-slate-800 rounded-2xl shadow-md overflow-hidden">
+          <div class="p-5 border-b border-slate-800">
+            <h2 class="text-base font-bold text-white">Deadlines &amp; Completion Pace</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Set due dates directly in any row to order your semester schedule.</p>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                <tr class="bg-slate-950/60 border-b border-slate-800 text-xs font-semibold text-slate-400 uppercase tracking-wider">
                   <th class="py-3 px-4">Course</th>
                   <th class="py-3 px-4">Assignment</th>
                   <th class="py-3 px-4">Due Date</th>
@@ -702,29 +767,29 @@
                   <th class="py-3 px-4">Pace</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 text-sm">
+              <tbody class="divide-y divide-slate-800 text-sm">
                 ${list.map(a => {
                   const pct = getProgress(a);
                   const st = getStatusInfo(a);
                   return `
-                    <tr class="hover:bg-slate-50/70">
-                      <td class="py-3.5 px-4 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(a.code)}</td>
+                    <tr class="hover:bg-slate-800/40">
+                      <td class="py-3.5 px-4 font-semibold text-indigo-300 whitespace-nowrap">${escapeHtml(a.code)}</td>
                       <td class="py-3.5 px-4">
-                        <div class="font-medium text-slate-900">${escapeHtml(a.title)}</div>
-                        <div class="text-xs text-slate-500">${escapeHtml(a.courseName)}</div>
+                        <div class="font-medium text-white">${escapeHtml(a.title)}</div>
+                        <div class="text-xs text-slate-400">${escapeHtml(a.courseName)}</div>
                       </td>
                       <td class="py-3.5 px-4 whitespace-nowrap">
-                        <input type="date" data-action="due-date" data-id="${escapeHtml(a.id)}" value="${escapeHtml(a.dueDate)}" class="px-2 py-1 rounded-lg border border-slate-200 text-xs text-slate-700" />
+                        <input type="date" data-action="due-date" data-id="${escapeHtml(a.id)}" value="${escapeHtml(a.dueDate)}" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200" />
                       </td>
                       <td class="py-3.5 px-4 whitespace-nowrap">
                         <span class="px-2 py-0.5 rounded-lg border text-xs font-medium ${st.badge}">${escapeHtml(st.label)}</span>
                       </td>
                       <td class="py-3.5 px-4">
                         <div class="flex items-center gap-2">
-                          <div class="flex-1 bg-slate-100 rounded-full h-2 overflow-hidden">
+                          <div class="flex-1 bg-slate-800 rounded-full h-2 overflow-hidden">
                             <div class="${st.bar} h-2 rounded-full" style="width: ${pct}%"></div>
                           </div>
-                          <span class="text-xs font-semibold text-slate-700 w-9 text-right">${pct}%</span>
+                          <span class="text-xs font-semibold text-slate-200 w-9 text-right tabular-nums">${pct}%</span>
                         </div>
                       </td>
                       <td class="py-3.5 px-4 whitespace-nowrap">${getPaceBadge(a)}</td>
@@ -757,14 +822,14 @@
       });
 
       const timerHtml = `
-        <div class="bg-slate-900 text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm">
+        <div class="bg-gradient-to-r from-indigo-950/90 to-slate-900 border border-indigo-500/30 text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-md">
           <div>
-            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">25-Min Deep Focus Timer</p>
-            <p class="text-sm text-slate-200 mt-0.5">Pick just one step below and work until the timer ends.</p>
+            <p class="text-xs font-semibold text-indigo-300 uppercase tracking-wider">25-Min Deep Focus Timer</p>
+            <p class="text-sm text-slate-300 mt-0.5">Pick just one step below and work until the timer ends (+25 XP per step!).</p>
           </div>
           <div class="flex items-center gap-3">
-            <span id="focusTimerDisplay" class="text-2xl sm:text-3xl font-bold tabular-nums">${formatTimer(state.timerSeconds)}</span>
-            <button type="button" data-action="timer-toggle" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-semibold transition">
+            <span id="focusTimerDisplay" class="text-2xl sm:text-3xl font-extrabold tabular-nums text-white">${formatTimer(state.timerSeconds)}</span>
+            <button type="button" data-action="timer-toggle" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-semibold transition shadow-md shadow-indigo-500/25">
               ${state.timerRunning ? 'Pause' : 'Start'}
             </button>
             <button type="button" data-action="timer-reset" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">
@@ -775,30 +840,30 @@
       `;
 
       if (openTasks.length === 0) {
-        return `${timerHtml}<div class="mt-4 bg-white border border-slate-200 rounded-2xl p-10 text-center text-emerald-600 font-medium">All milestones across your assignments are completed!</div>`;
+        return `${timerHtml}<div class="mt-4 bg-slate-900/85 border border-slate-800 rounded-2xl p-10 text-center text-emerald-400 font-semibold">All milestones across your assignments are completed!</div>`;
       }
 
       return `
         <div class="space-y-4">
           ${timerHtml}
-          <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 space-y-4">
+          <div class="bg-slate-900/85 border border-slate-800 rounded-2xl shadow-md p-5 space-y-4">
             <div>
-              <h2 class="text-base font-bold text-slate-900">Focus Queue (${openTasks.length} remaining steps)</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Work top-to-bottom based on your upcoming deadlines and priority.</p>
+              <h2 class="text-base font-bold text-white">Focus Queue (${openTasks.length} remaining steps)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Work top-to-bottom based on your upcoming deadlines and priority.</p>
             </div>
-            <div class="divide-y divide-slate-100">
+            <div class="divide-y divide-slate-800">
               ${openTasks.map(({ a, m, days }) => {
                 const dueLabel = days === null ? 'No date set' : days < 0 ? `${Math.abs(days)}d overdue` : days === 0 ? 'Due today' : `${days}d left`;
                 return `
-                  <label class="flex items-center justify-between gap-4 py-3 cursor-pointer hover:bg-slate-50 px-2 rounded-xl transition">
+                  <label class="flex items-center justify-between gap-4 py-3 cursor-pointer hover:bg-slate-800/50 px-2 rounded-xl transition">
                     <div class="flex items-start gap-3">
-                      <input type="checkbox" data-action="toggle-milestone" data-id="${escapeHtml(a.id)}" data-mid="${escapeHtml(m.id)}" class="mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                      <input type="checkbox" data-action="toggle-milestone" data-id="${escapeHtml(a.id)}" data-mid="${escapeHtml(m.id)}" class="mt-1 rounded border-slate-600 bg-slate-950 text-indigo-500 focus:ring-indigo-500" />
                       <div>
-                        <div class="text-sm font-medium text-slate-900">${escapeHtml(m.text)}</div>
-                        <div class="text-xs text-slate-500">${escapeHtml(a.code)} &middot; ${escapeHtml(a.title)}</div>
+                        <div class="text-sm font-medium text-slate-100">${escapeHtml(m.text)}</div>
+                        <div class="text-xs text-slate-400">${escapeHtml(a.code)} &middot; ${escapeHtml(a.title)}</div>
                       </div>
                     </div>
-                    <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 whitespace-nowrap">${dueLabel}</span>
+                    <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">${dueLabel}</span>
                   </label>
                 `;
               }).join('')}
@@ -829,12 +894,12 @@
         return list.map(c => {
           const disabled = c.id === 'c-mpu' && !state.cgpaPlan.mpuGraded;
           return `
-            <tr class="${disabled ? 'opacity-50' : ''}">
-              <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(c.code)}</td>
-              <td class="py-2.5 px-3 text-slate-700 text-xs sm:text-sm">${escapeHtml(c.name)}</td>
-              <td class="py-2.5 px-3 text-center font-medium text-slate-700">${c.credits}</td>
+            <tr class="${disabled ? 'opacity-40' : ''}">
+              <td class="py-2.5 px-3 font-semibold text-indigo-300 whitespace-nowrap">${escapeHtml(c.code)}</td>
+              <td class="py-2.5 px-3 text-slate-200 text-xs sm:text-sm">${escapeHtml(c.name)}</td>
+              <td class="py-2.5 px-3 text-center font-medium text-slate-300">${c.credits}</td>
               <td class="py-2.5 px-3 text-right">
-                <select data-action="cgpa-grade" data-cid="${escapeHtml(c.id)}" ${disabled ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-slate-200 text-xs font-semibold text-slate-800 bg-white">
+                <select data-action="cgpa-grade" data-cid="${escapeHtml(c.id)}" ${disabled ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs font-semibold text-slate-100">
                   ${GRADE_OPTIONS.map(g => `<option value="${g.value}" ${Math.abs(g.value - c.target) < 0.01 ? 'selected' : ''}>${g.label}</option>`).join('')}
                 </select>
               </td>
@@ -845,51 +910,49 @@
 
       return `
         <div class="space-y-5">
-          <!-- Summary Banner -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-              <div class="text-xs font-medium text-slate-500 uppercase tracking-wider">First Class Margin (≥ 3.50)</div>
+            <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 shadow-sm">
+              <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">First Class Margin (&ge; 3.50)</div>
               <div class="mt-2 flex items-baseline gap-2">
-                <span class="text-2xl font-bold ${s.isFirstClass ? 'text-emerald-600' : 'text-rose-600'}">${s.finalCgpa.toFixed(2)}</span>
-                <span class="text-xs font-medium ${s.ptsMargin >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                <span class="text-2xl font-bold tabular-nums ${s.isFirstClass ? 'text-emerald-400' : 'text-rose-400'}">${s.finalCgpa.toFixed(2)}</span>
+                <span class="text-xs font-medium ${s.ptsMargin >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
                   (${s.ptsMargin >= 0 ? '+' : ''}${s.ptsMargin.toFixed(2)} grade pts)
                 </span>
               </div>
-              <p class="mt-2 text-xs text-slate-500">Max possible (all 4.00): <strong>${s.maxPossibleCgpa.toFixed(2)}</strong> &middot; Min avg GPA needed: <strong>${s.minAvgNeeded.toFixed(2)}</strong></p>
+              <p class="mt-2 text-xs text-slate-400">Max possible (all 4.00): <strong class="text-white">${s.maxPossibleCgpa.toFixed(2)}</strong> &middot; Min avg GPA: <strong class="text-white">${s.minAvgNeeded.toFixed(2)}</strong></p>
             </div>
 
-            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-              <div class="text-xs font-medium text-slate-500 uppercase tracking-wider">MARA RM 98,000 Estimate</div>
+            <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 shadow-sm">
+              <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">MARA RM 98,000 Estimate</div>
               <div class="mt-2 flex items-baseline gap-2">
-                <span class="text-2xl font-bold text-slate-900">RM ${s.maraPay.toLocaleString()}</span>
-                <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${s.isFirstClass ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${s.maraPct}% repay</span>
+                <span class="text-2xl font-bold text-white tabular-nums">RM ${s.maraPay.toLocaleString()}</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${s.isFirstClass ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'}">${s.maraPct}% repay</span>
               </div>
-              <p class="mt-2 text-xs text-slate-500">Waived: <strong>RM ${s.maraWaived.toLocaleString()}</strong> (First Class saves RM 4,900 vs 2nd Upper; check offer letter)</p>
+              <p class="mt-2 text-xs text-slate-400">Waived: <strong class="text-white">RM ${s.maraWaived.toLocaleString()}</strong> (First Class saves RM 4,900 vs 2nd Upper)</p>
             </div>
 
-            <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4">
-              <div class="text-xs font-bold text-indigo-900 uppercase tracking-wider">First Class Rules to Remember</div>
-              <ul class="mt-2 space-y-1 text-xs text-indigo-900/90">
-                <li>&bull; <strong>No grades below A- (3.67)</strong>—one B+ pulls your max down fast.</li>
-                <li>&bull; <strong>Protect 5-cr FYP 2</strong>: it counts nearly 2&times; a 3-cr course.</li>
-                <li>&bull; <strong>Lock 80%+ on assignments</strong> to cushion any tough test.</li>
+            <div class="bg-indigo-950/60 border border-indigo-500/30 rounded-2xl p-4">
+              <div class="text-xs font-bold text-indigo-300 uppercase tracking-wider">First Class Rules to Remember</div>
+              <ul class="mt-2 space-y-1 text-xs text-indigo-100/90">
+                <li>&bull; <strong class="text-white">No grades below A- (3.67)</strong>—one B+ pulls your max down fast.</li>
+                <li>&bull; <strong class="text-white">Protect 5-cr FYP 2</strong>: it counts nearly 2&times; a 3-cr course.</li>
+                <li>&bull; <strong class="text-white">Lock 80%+ on assignments</strong> to cushion any tough test.</li>
               </ul>
             </div>
           </div>
 
-          <!-- Course Target Planners -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-              <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <div class="bg-slate-900/85 border border-slate-800 rounded-2xl shadow-md overflow-hidden">
+              <div class="p-4 border-b border-slate-800 flex items-center justify-between">
                 <div>
-                  <h3 class="text-sm font-bold text-slate-900">This Semester (Oct 2026 &middot; 18 cr)</h3>
-                  <p class="text-xs text-slate-500">Sem GPA: <strong>${s.sem6Gpa.toFixed(2)}</strong> &rarr; CGPA after Sem 6: <strong>${s.afterSem6Cgpa.toFixed(2)}</strong></p>
+                  <h3 class="text-sm font-bold text-white">This Semester (Oct 2026 &middot; 18 cr)</h3>
+                  <p class="text-xs text-slate-400">Sem GPA: <strong class="text-white">${s.sem6Gpa.toFixed(2)}</strong> &rarr; CGPA after Sem 6: <strong class="text-white">${s.afterSem6Cgpa.toFixed(2)}</strong></p>
                 </div>
-                <button type="button" data-action="cgpa-reset" class="text-xs font-medium text-indigo-600 hover:underline">Reset Targets</button>
+                <button type="button" data-action="cgpa-reset" class="text-xs font-medium text-indigo-400 hover:underline">Reset Targets</button>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
-                  <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
+                  <thead class="bg-slate-950/60 text-xs text-slate-400 uppercase">
                     <tr>
                       <th class="py-2 px-3">Code</th>
                       <th class="py-2 px-3">Course</th>
@@ -897,27 +960,27 @@
                       <th class="py-2 px-3 text-right">Target</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-slate-100">
+                  <tbody class="divide-y divide-slate-800">
                     ${courseRows(sem6Courses)}
                   </tbody>
                 </table>
               </div>
             </div>
 
-            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-              <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-2">
+            <div class="bg-slate-900/85 border border-slate-800 rounded-2xl shadow-md overflow-hidden">
+              <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-2">
                 <div>
-                  <h3 class="text-sm font-bold text-slate-900">Final Semester (13 cr)</h3>
-                  <p class="text-xs text-slate-500">Sem GPA: <strong>${s.sem7Gpa.toFixed(2)}</strong> &rarr; Final CGPA: <strong>${s.finalCgpa.toFixed(2)}</strong></p>
+                  <h3 class="text-sm font-bold text-white">Final Semester (13 cr)</h3>
+                  <p class="text-xs text-slate-400">Sem GPA: <strong class="text-white">${s.sem7Gpa.toFixed(2)}</strong> &rarr; Final CGPA: <strong class="text-white">${s.finalCgpa.toFixed(2)}</strong></p>
                 </div>
-                <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
-                  <input type="checkbox" data-action="toggle-mpu-graded" ${state.cgpaPlan.mpuGraded ? 'checked' : ''} class="rounded border-slate-300 text-indigo-600" />
+                <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+                  <input type="checkbox" data-action="toggle-mpu-graded" ${state.cgpaPlan.mpuGraded ? 'checked' : ''} class="rounded border-slate-600 bg-slate-950 text-indigo-500" />
                   MPU letter-graded
                 </label>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
-                  <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
+                  <thead class="bg-slate-950/60 text-xs text-slate-400 uppercase">
                     <tr>
                       <th class="py-2 px-3">Code</th>
                       <th class="py-2 px-3">Course</th>
@@ -925,7 +988,7 @@
                       <th class="py-2 px-3 text-right">Target</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-slate-100">
+                  <tbody class="divide-y divide-slate-800">
                     ${courseRows(sem7Courses)}
                   </tbody>
                 </table>
@@ -933,53 +996,52 @@
             </div>
           </div>
 
-          <!-- Carry Mark & Final Exam Rescue Calculator -->
-          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-5 shadow-md space-y-4">
             <div>
-              <h3 class="text-base font-bold text-slate-900">Carry-Mark &amp; Final Exam Rescue Calculator</h3>
-              <p class="text-xs text-slate-500">See how high assignment marks rescue a weak test (like HVE Test 1) and exactly what you need on the final exam.</p>
+              <h3 class="text-base font-bold text-white">Carry-Mark &amp; Final Exam Rescue Calculator</h3>
+              <p class="text-xs text-slate-400">See how high assignment marks rescue a weak test (like HVE Test 1) and exactly what you need on the final exam.</p>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Assign/Lab Score (%)</label>
-                <input type="number" min="0" max="100" data-action="carry-input" data-field="assignmentPct" value="${cc.assignmentPct}" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-sm" />
+                <label class="block text-xs font-medium text-slate-400 mb-1">Assign/Lab Score (%)</label>
+                <input type="number" min="0" max="100" data-action="carry-input" data-field="assignmentPct" value="${cc.assignmentPct}" class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 text-sm" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Assign/Lab Weight (%)</label>
-                <input type="number" min="0" max="80" data-action="carry-input" data-field="assignmentShare" value="${cc.assignmentShare}" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-sm" />
+                <label class="block text-xs font-medium text-slate-400 mb-1">Assign/Lab Weight (%)</label>
+                <input type="number" min="0" max="80" data-action="carry-input" data-field="assignmentShare" value="${cc.assignmentShare}" class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 text-sm" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Test/Quiz Score (%)</label>
-                <input type="number" min="0" max="100" data-action="carry-input" data-field="testPct" value="${cc.testPct}" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-sm" />
+                <label class="block text-xs font-medium text-slate-400 mb-1">Test/Quiz Score (%)</label>
+                <input type="number" min="0" max="100" data-action="carry-input" data-field="testPct" value="${cc.testPct}" class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 text-sm" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Test/Quiz Weight (%)</label>
-                <input type="number" min="0" max="80" data-action="carry-input" data-field="testShare" value="${cc.testShare}" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-sm" />
+                <label class="block text-xs font-medium text-slate-400 mb-1">Test/Quiz Weight (%)</label>
+                <input type="number" min="0" max="80" data-action="carry-input" data-field="testShare" value="${cc.testShare}" class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 text-sm" />
               </div>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2">
-              <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
-                <div class="text-xs text-slate-500">Carry Mark</div>
-                <div class="text-lg font-bold text-slate-900">${totalCW.toFixed(1)} / ${cc.assignmentShare + cc.testShare}</div>
+              <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800">
+                <div class="text-xs text-slate-400">Carry Mark</div>
+                <div class="text-lg font-bold text-white tabular-nums">${totalCW.toFixed(1)} / ${cc.assignmentShare + cc.testShare}</div>
                 <div class="text-[11px] text-slate-500">Final weight: ${finalWeight}%</div>
               </div>
-              <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-100">
-                <div class="text-xs text-emerald-700">Need for A (80%)</div>
-                <div class="text-lg font-bold text-emerald-800">${neededFinal(80)}</div>
+              <div class="bg-emerald-500/10 rounded-xl p-3 border border-emerald-500/25">
+                <div class="text-xs text-emerald-300">Need for A (80%)</div>
+                <div class="text-lg font-bold text-emerald-400 tabular-nums">${neededFinal(80)}</div>
               </div>
-              <div class="bg-indigo-50 rounded-xl p-3 border border-indigo-100">
-                <div class="text-xs text-indigo-700">Need for A- (75%)</div>
-                <div class="text-lg font-bold text-indigo-800">${neededFinal(75)}</div>
+              <div class="bg-indigo-500/10 rounded-xl p-3 border border-indigo-500/25">
+                <div class="text-xs text-indigo-300">Need for A- (75%)</div>
+                <div class="text-lg font-bold text-indigo-400 tabular-nums">${neededFinal(75)}</div>
               </div>
-              <div class="bg-amber-50 rounded-xl p-3 border border-amber-100">
-                <div class="text-xs text-amber-700">Need for B+ (70%)</div>
-                <div class="text-lg font-bold text-amber-800">${neededFinal(70)}</div>
+              <div class="bg-amber-500/10 rounded-xl p-3 border border-amber-500/25">
+                <div class="text-xs text-amber-300">Need for B+ (70%)</div>
+                <div class="text-lg font-bold text-amber-400 tabular-nums">${neededFinal(70)}</div>
               </div>
-              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
-                <div class="text-xs text-slate-600">Need to Pass (50%)</div>
-                <div class="text-lg font-bold text-slate-800">${neededFinal(50)}</div>
+              <div class="bg-slate-800/70 rounded-xl p-3 border border-slate-700">
+                <div class="text-xs text-slate-300">Need to Pass (50%)</div>
+                <div class="text-lg font-bold text-white tabular-nums">${neededFinal(50)}</div>
               </div>
             </div>
           </div>
@@ -1050,6 +1112,8 @@
       state.pendingConfirm = null;
     }
 
+    document.getElementById('quoteBanner').textContent = PEP_QUOTES[new Date().getMinutes() % PEP_QUOTES.length];
+
     // Event Delegation on Main Content
     document.getElementById('mainContent').addEventListener('change', (e) => {
       const target = e.target;
@@ -1064,6 +1128,11 @@
             m.done = target.checked;
             saveState();
             render();
+            if (target.checked) {
+              const allDone = getProgress(a) === 100;
+              fireConfetti(allDone);
+              showToast(allDone ? `${a.code} 100% Complete! +125 XP` : '+25 XP! Milestone checked off');
+            }
           }
         }
       } else if (action === 'due-date') {
@@ -1131,6 +1200,7 @@
             } else {
               clearInterval(state.timerInterval);
               state.timerRunning = false;
+              fireConfetti(true);
               showToast('25-minute focus block complete!');
               render();
             }
