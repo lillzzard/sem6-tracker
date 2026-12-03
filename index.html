@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Sem 6 Tracker" />
-  <title>Assignment &amp; FYP Progress Tracker</title>
+  <title>Assignment, FYP &amp; First Class Tracker</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -40,8 +40,8 @@
             EE
           </span>
           <div>
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Assignment &amp; FYP Progress Tracker</h1>
-            <p class="text-xs sm:text-sm text-slate-500">UniKL BMI &middot; Semester 6 &middot; Stay ahead of every deadline</p>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Assignment, FYP &amp; First Class Tracker</h1>
+            <p class="text-xs sm:text-sm text-slate-500">UniKL BMI &middot; Semester 6 &middot; Current CGPA 3.36 &rarr; Target 3.50+</p>
           </div>
         </div>
       </div>
@@ -78,12 +78,12 @@
       </div>
 
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Active &amp; Completed</p>
+        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Projected Final CGPA</p>
         <div class="mt-2 flex items-baseline justify-between">
-          <span id="kpiCompletedCount" class="text-2xl sm:text-3xl font-bold text-emerald-600">0 / 6</span>
-          <span id="kpiUrgentCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">0 due soon</span>
+          <span id="kpiFinalCgpa" class="text-2xl sm:text-3xl font-bold text-emerald-600">3.52</span>
+          <span id="kpiClassBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">First Class</span>
         </div>
-        <p class="mt-3 text-xs text-slate-500">Completed assignments</p>
+        <p id="kpiCgpaSub" class="mt-3 text-xs text-slate-500">From 3.36 (73 cr) + 31 cr left</p>
       </div>
 
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
@@ -105,13 +105,14 @@
 
     <!-- Navigation Tabs & Filters -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="inline-flex p-1 bg-slate-200/70 rounded-xl gap-1 self-start">
-        <button id="tabDashboard" type="button" class="tab-active px-4 py-1.5 rounded-lg text-sm font-medium transition">Dashboard</button>
-        <button id="tabTimeline" type="button" class="tab-inactive px-4 py-1.5 rounded-lg text-sm font-medium transition">Timeline &amp; Pace</button>
-        <button id="tabFocus" type="button" class="tab-inactive px-4 py-1.5 rounded-lg text-sm font-medium transition">Focus Queue</button>
+      <div class="inline-flex flex-wrap p-1 bg-slate-200/70 rounded-xl gap-1 self-start">
+        <button id="tabDashboard" type="button" class="tab-active px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Dashboard</button>
+        <button id="tabTimeline" type="button" class="tab-inactive px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Timeline &amp; Pace</button>
+        <button id="tabFocus" type="button" class="tab-inactive px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Focus Queue</button>
+        <button id="tabCgpa" type="button" class="tab-inactive px-3.5 py-1.5 rounded-lg text-sm font-medium transition">CGPA &amp; First Class</button>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div id="filterControls" class="flex flex-wrap items-center gap-2">
         <select id="filterStatus" aria-label="Filter by status" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
           <option value="all">All Statuses</option>
           <option value="active">Active Only</option>
@@ -209,7 +210,48 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'unikl_sem6_assignment_tracker_v4';
+    const STORAGE_KEY = 'unikl_sem6_assignment_tracker_v6';
+
+    const GRADE_OPTIONS = [
+      { label: 'A (4.00)', value: 4.00, short: 'A' },
+      { label: 'A- (3.67)', value: 3.67, short: 'A-' },
+      { label: 'B+ (3.33)', value: 3.33, short: 'B+' },
+      { label: 'B (3.00)', value: 3.00, short: 'B' },
+      { label: 'B- (2.67)', value: 2.67, short: 'B-' },
+      { label: 'C+ (2.33)', value: 2.33, short: 'C+' },
+      { label: 'C (2.00)', value: 2.00, short: 'C' }
+    ];
+
+    const BASE_ACADEMIC = {
+      calcCredits: 73,
+      gradePoints: 245.64,
+      totalRequired: 137,
+      completedWithCT: 106,
+      maraLoan: 98000
+    };
+
+    const DEFAULT_CGPA_PLAN = {
+      mpuGraded: true,
+      courses: [
+        { id: 'c-49803', sem: 6, code: 'BKB49803', name: 'Engineering Final Year Project 1', credits: 3, target: 4.00 },
+        { id: 'c-40703', sem: 6, code: 'BKB40703', name: 'Electrical Protection System', credits: 3, target: 4.00 },
+        { id: 'c-40303', sem: 6, code: 'BKB40303', name: 'Electrical Energy Utilisation', credits: 3, target: 4.00 },
+        { id: 'c-40103', sem: 6, code: 'BKB40103', name: 'High Voltage Engineering', credits: 3, target: 3.67 },
+        { id: 'c-40403', sem: 6, code: 'BKB40403', name: 'Power System Control', credits: 3, target: 3.67 },
+        { id: 'c-41603', sem: 6, code: 'BKB41603', name: 'Automation & Robotics', credits: 3, target: 3.67 },
+        { id: 'c-49905', sem: 7, code: 'BKB49905', name: 'Engineering Final Year Project 2', credits: 5, target: 4.00 },
+        { id: 'c-elec3', sem: 7, code: 'ELECTIVE 3', name: 'Final Sem Elective (e.g. Power Quality / Energy Eff.)', credits: 3, target: 4.00 },
+        { id: 'c-elec4', sem: 7, code: 'ELECTIVE 4', name: 'Final Sem Elective (e.g. Eng. Project Mgmt)', credits: 3, target: 3.67 },
+        { id: 'c-mpu', sem: 7, code: 'MPU 2CR', name: 'Remaining MPU Subject (2 Credits)', credits: 2, target: 4.00 }
+      ],
+      carryCalc: {
+        courseworkWeight: 40,
+        assignmentPct: 85,
+        assignmentShare: 20,
+        testPct: 40,
+        testShare: 20
+      }
+    };
 
     const DEFAULT_ASSIGNMENTS = [
       {
@@ -311,28 +353,45 @@
       }
     ];
 
-    let state = {
-      assignments: loadState(),
-      activeTab: 'dashboard',
-      filterStatus: 'all',
-      sortBy: 'dueDate',
-      pendingConfirm: null
-    };
-
-    function loadState() {
+    function loadSaved() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (parsed && Array.isArray(parsed.assignments)) {
+            return {
+              assignments: parsed.assignments,
+              cgpaPlan: parsed.cgpaPlan || JSON.parse(JSON.stringify(DEFAULT_CGPA_PLAN))
+            };
+          }
         }
       } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_ASSIGNMENTS));
+      return {
+        assignments: JSON.parse(JSON.stringify(DEFAULT_ASSIGNMENTS)),
+        cgpaPlan: JSON.parse(JSON.stringify(DEFAULT_CGPA_PLAN))
+      };
     }
+
+    const loaded = loadSaved();
+
+    let state = {
+      assignments: loaded.assignments,
+      cgpaPlan: loaded.cgpaPlan,
+      activeTab: 'dashboard',
+      filterStatus: 'all',
+      sortBy: 'dueDate',
+      pendingConfirm: null,
+      timerSeconds: 25 * 60,
+      timerRunning: false,
+      timerInterval: null
+    };
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.assignments));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          assignments: state.assignments,
+          cgpaPlan: state.cgpaPlan
+        }));
       } catch (e) {}
     }
 
@@ -389,6 +448,57 @@
       return '<span class="text-xs font-medium text-emerald-600">On pace</span>';
     }
 
+    function getTargetLabelForCode(code) {
+      const c = (state.cgpaPlan.courses || []).find(x => x.code.toUpperCase() === (code || '').toUpperCase());
+      if (!c) return null;
+      const opt = GRADE_OPTIONS.find(g => Math.abs(g.value - c.target) < 0.01);
+      return opt ? opt.short : c.target.toFixed(2);
+    }
+
+    function computeCgpaStats() {
+      const courses = state.cgpaPlan.courses || [];
+      const mpuGraded = state.cgpaPlan.mpuGraded !== false;
+
+      let sem6Cr = 0, sem6Pts = 0;
+      let sem7Cr = 0, sem7Pts = 0;
+
+      courses.forEach(c => {
+        if (c.sem === 6) {
+          sem6Cr += c.credits;
+          sem6Pts += c.credits * c.target;
+        } else {
+          if (c.id === 'c-mpu' && !mpuGraded) return;
+          sem7Cr += c.credits;
+          sem7Pts += c.credits * c.target;
+        }
+      });
+
+      const sem6Gpa = sem6Cr > 0 ? sem6Pts / sem6Cr : 0;
+      const afterSem6Cgpa = (BASE_ACADEMIC.gradePoints + sem6Pts) / (BASE_ACADEMIC.calcCredits + sem6Cr);
+
+      const remCalcCredits = sem6Cr + sem7Cr;
+      const totalCalcCredits = BASE_ACADEMIC.calcCredits + remCalcCredits;
+      const totalPoints = BASE_ACADEMIC.gradePoints + sem6Pts + sem7Pts;
+      const finalCgpa = totalPoints / totalCalcCredits;
+
+      const minAvgNeeded = (3.50 * totalCalcCredits - BASE_ACADEMIC.gradePoints) / remCalcCredits;
+      const maxPossibleCgpa = (BASE_ACADEMIC.gradePoints + 4.00 * remCalcCredits) / totalCalcCredits;
+      const ptsMargin = totalPoints - 3.50 * totalCalcCredits;
+
+      const isFirstClass = finalCgpa >= 3.50;
+      const maraPct = isFirstClass ? 10 : 15;
+      const maraPay = BASE_ACADEMIC.maraLoan * (maraPct / 100);
+      const maraWaived = BASE_ACADEMIC.maraLoan - maraPay;
+
+      return {
+        sem6Cr, sem6Gpa, afterSem6Cgpa,
+        sem7Cr, sem7Gpa: sem7Cr > 0 ? sem7Pts / sem7Cr : 0,
+        remCalcCredits, totalCalcCredits, finalCgpa,
+        minAvgNeeded, maxPossibleCgpa, ptsMargin,
+        isFirstClass, maraPct, maraPay, maraWaived
+      };
+    }
+
     function getFilteredSortedAssignments() {
       let list = [...state.assignments];
       if (state.filterStatus !== 'all') {
@@ -406,7 +516,6 @@
         if (state.sortBy === 'progressAsc') return getProgress(a) - getProgress(b);
         if (state.sortBy === 'progressDesc') return getProgress(b) - getProgress(a);
         if (state.sortBy === 'priority') return (prioRank[a.priority] ?? 1) - (prioRank[b.priority] ?? 1);
-        // dueDate
         const da = getDaysLeft(a.dueDate);
         const db = getDaysLeft(b.dueDate);
         if (da === null && db === null) return 0;
@@ -420,34 +529,22 @@
     function updateKPIs() {
       let totalM = 0;
       let doneM = 0;
-      let completedA = 0;
-      let urgentA = 0;
       let nearest = null;
       let nextStep = null;
 
       state.assignments.forEach(a => {
         const ms = a.milestones || [];
         totalM += ms.length;
-        const doneCount = ms.filter(m => m.done).length;
-        doneM += doneCount;
+        doneM += ms.filter(m => m.done).length;
         const pct = getProgress(a);
-        if (pct === 100) completedA++;
         const days = getDaysLeft(a.dueDate);
-        if (pct < 100 && days !== null && days <= 3) urgentA++;
         if (pct < 100 && days !== null) {
           if (!nearest || days < nearest.days) {
             nearest = { days, a };
           }
         }
-        if (!nextStep && pct < 100) {
-          const firstOpen = ms.find(m => !m.done);
-          if (firstOpen) {
-            nextStep = { a, milestone: firstOpen, days };
-          }
-        }
       });
 
-      // Prefer urgent assignment for recommended next step
       const sortedByUrgency = [...state.assignments].filter(a => getProgress(a) < 100).sort((a, b) => {
         const da = getDaysLeft(a.dueDate);
         const db = getDaysLeft(b.dueDate);
@@ -459,7 +556,7 @@
       if (sortedByUrgency.length > 0) {
         const top = sortedByUrgency[0];
         const firstOpen = (top.milestones || []).find(m => !m.done);
-        if (firstOpen) nextStep = { a: top, milestone: firstOpen, days: getDaysLeft(top.dueDate) };
+        if (firstOpen) nextStep = { a: top, milestone: firstOpen };
       }
 
       const overallPct = totalM > 0 ? Math.round((doneM / totalM) * 100) : 0;
@@ -467,8 +564,20 @@
       document.getElementById('kpiMilestonesDone').textContent = `${doneM} / ${totalM} tasks`;
       document.getElementById('kpiOverallBar').style.width = `${overallPct}%`;
 
-      document.getElementById('kpiCompletedCount').textContent = `${completedA} / ${state.assignments.length}`;
-      document.getElementById('kpiUrgentCount').textContent = `${urgentA} due soon`;
+      const cgpa = computeCgpaStats();
+      const cgpaEl = document.getElementById('kpiFinalCgpa');
+      const badgeEl = document.getElementById('kpiClassBadge');
+      cgpaEl.textContent = cgpa.finalCgpa.toFixed(2);
+      if (cgpa.isFirstClass) {
+        cgpaEl.className = 'text-2xl sm:text-3xl font-bold text-emerald-600';
+        badgeEl.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
+        badgeEl.textContent = 'First Class';
+      } else {
+        cgpaEl.className = 'text-2xl sm:text-3xl font-bold text-amber-600';
+        badgeEl.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700';
+        badgeEl.textContent = '2nd Upper';
+      }
+      document.getElementById('kpiCgpaSub').textContent = `Need ${cgpa.minAvgNeeded.toFixed(2)} avg GPA (${cgpa.remCalcCredits} cr)`;
 
       if (nearest) {
         const dText = nearest.days < 0 ? `${Math.abs(nearest.days)}d overdue` : nearest.days === 0 ? 'Today' : `In ${nearest.days} days`;
@@ -507,6 +616,7 @@
           ${list.map(a => {
             const pct = getProgress(a);
             const st = getStatusInfo(a);
+            const targetGrade = getTargetLabelForCode(a.code);
             const prioColor = a.priority === 'High' ? 'text-rose-600 bg-rose-50' : a.priority === 'Low' ? 'text-slate-600 bg-slate-100' : 'text-amber-700 bg-amber-50';
             return `
               <article class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4 hover:border-slate-300 transition">
@@ -514,7 +624,7 @@
                   <div class="flex items-start justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-1.5">
                       <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">${escapeHtml(a.code)}</span>
-                      <span class="px-2 py-0.5 rounded-lg text-xs font-medium ${prioColor}">${escapeHtml(a.priority)}</span>
+                      ${targetGrade ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold">Target: ${escapeHtml(targetGrade)}</span>` : `<span class="px-2 py-0.5 rounded-lg text-xs font-medium ${prioColor}">${escapeHtml(a.priority)}</span>`}
                       <span class="px-2 py-0.5 rounded-lg border text-xs font-medium ${st.badge}">${escapeHtml(st.label)}</span>
                     </div>
                     <button type="button" data-action="edit" data-id="${escapeHtml(a.id)}" class="text-xs font-medium text-slate-500 hover:text-indigo-600 px-2 py-1 rounded-lg hover:bg-slate-100 transition">
@@ -545,7 +655,6 @@
                     </div>
                   </div>
 
-                  <!-- Milestones -->
                   <div class="space-y-1.5 pt-1">
                     ${(a.milestones || []).map(m => `
                       <div class="flex items-start justify-between gap-2 group">
@@ -559,7 +668,6 @@
                   </div>
                 </div>
 
-                <!-- Add step inline -->
                 <div class="pt-3 border-t border-slate-100 space-y-2">
                   <form data-action="add-milestone" data-id="${escapeHtml(a.id)}" class="flex gap-1.5">
                     <input type="text" name="stepText" placeholder="Add milestone step..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -630,6 +738,12 @@
       `;
     }
 
+    function formatTimer(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
     function renderFocusQueue() {
       const openTasks = [];
       const sorted = getFilteredSortedAssignments();
@@ -642,32 +756,232 @@
         });
       });
 
+      const timerHtml = `
+        <div class="bg-slate-900 text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm">
+          <div>
+            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">25-Min Deep Focus Timer</p>
+            <p class="text-sm text-slate-200 mt-0.5">Pick just one step below and work until the timer ends.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="focusTimerDisplay" class="text-2xl sm:text-3xl font-bold tabular-nums">${formatTimer(state.timerSeconds)}</span>
+            <button type="button" data-action="timer-toggle" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-semibold transition">
+              ${state.timerRunning ? 'Pause' : 'Start'}
+            </button>
+            <button type="button" data-action="timer-reset" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">
+              Reset
+            </button>
+          </div>
+        </div>
+      `;
+
       if (openTasks.length === 0) {
-        return `<div class="bg-white border border-slate-200 rounded-2xl p-10 text-center text-emerald-600 font-medium">All milestones across your assignments are completed!</div>`;
+        return `${timerHtml}<div class="mt-4 bg-white border border-slate-200 rounded-2xl p-10 text-center text-emerald-600 font-medium">All milestones across your assignments are completed!</div>`;
       }
 
       return `
-        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 space-y-4">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">Focus Queue (${openTasks.length} remaining steps)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Work top-to-bottom based on your upcoming deadlines and priority.</p>
-          </div>
-          <div class="divide-y divide-slate-100">
-            ${openTasks.map(({ a, m, days }) => {
-              const dueLabel = days === null ? 'No date set' : days < 0 ? `${Math.abs(days)}d overdue` : days === 0 ? 'Due today' : `${days}d left`;
-              return `
-                <label class="flex items-center justify-between gap-4 py-3 cursor-pointer hover:bg-slate-50 px-2 rounded-xl transition">
-                  <div class="flex items-start gap-3">
-                    <input type="checkbox" data-action="toggle-milestone" data-id="${escapeHtml(a.id)}" data-mid="${escapeHtml(m.id)}" class="mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                    <div>
-                      <div class="text-sm font-medium text-slate-900">${escapeHtml(m.text)}</div>
-                      <div class="text-xs text-slate-500">${escapeHtml(a.code)} &middot; ${escapeHtml(a.title)}</div>
+        <div class="space-y-4">
+          ${timerHtml}
+          <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 space-y-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Focus Queue (${openTasks.length} remaining steps)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Work top-to-bottom based on your upcoming deadlines and priority.</p>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${openTasks.map(({ a, m, days }) => {
+                const dueLabel = days === null ? 'No date set' : days < 0 ? `${Math.abs(days)}d overdue` : days === 0 ? 'Due today' : `${days}d left`;
+                return `
+                  <label class="flex items-center justify-between gap-4 py-3 cursor-pointer hover:bg-slate-50 px-2 rounded-xl transition">
+                    <div class="flex items-start gap-3">
+                      <input type="checkbox" data-action="toggle-milestone" data-id="${escapeHtml(a.id)}" data-mid="${escapeHtml(m.id)}" class="mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                      <div>
+                        <div class="text-sm font-medium text-slate-900">${escapeHtml(m.text)}</div>
+                        <div class="text-xs text-slate-500">${escapeHtml(a.code)} &middot; ${escapeHtml(a.title)}</div>
+                      </div>
                     </div>
-                  </div>
-                  <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 whitespace-nowrap">${dueLabel}</span>
+                    <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 whitespace-nowrap">${dueLabel}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCgpaTab() {
+      const s = computeCgpaStats();
+      const cc = state.cgpaPlan.carryCalc;
+
+      const totalCW = (cc.assignmentPct / 100) * cc.assignmentShare + (cc.testPct / 100) * cc.testShare;
+      const finalWeight = Math.max(10, 100 - cc.assignmentShare - cc.testShare);
+
+      function neededFinal(targetMark) {
+        const req = ((targetMark - totalCW) / finalWeight) * 100;
+        if (req <= 0) return 'Secured!';
+        if (req > 100) return `${req.toFixed(0)}% (>100%)`;
+        return `${req.toFixed(1)}%`;
+      }
+
+      const sem6Courses = state.cgpaPlan.courses.filter(c => c.sem === 6);
+      const sem7Courses = state.cgpaPlan.courses.filter(c => c.sem === 7);
+
+      function courseRows(list) {
+        return list.map(c => {
+          const disabled = c.id === 'c-mpu' && !state.cgpaPlan.mpuGraded;
+          return `
+            <tr class="${disabled ? 'opacity-50' : ''}">
+              <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(c.code)}</td>
+              <td class="py-2.5 px-3 text-slate-700 text-xs sm:text-sm">${escapeHtml(c.name)}</td>
+              <td class="py-2.5 px-3 text-center font-medium text-slate-700">${c.credits}</td>
+              <td class="py-2.5 px-3 text-right">
+                <select data-action="cgpa-grade" data-cid="${escapeHtml(c.id)}" ${disabled ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-slate-200 text-xs font-semibold text-slate-800 bg-white">
+                  ${GRADE_OPTIONS.map(g => `<option value="${g.value}" ${Math.abs(g.value - c.target) < 0.01 ? 'selected' : ''}>${g.label}</option>`).join('')}
+                </select>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      return `
+        <div class="space-y-5">
+          <!-- Summary Banner -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+              <div class="text-xs font-medium text-slate-500 uppercase tracking-wider">First Class Margin (≥ 3.50)</div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span class="text-2xl font-bold ${s.isFirstClass ? 'text-emerald-600' : 'text-rose-600'}">${s.finalCgpa.toFixed(2)}</span>
+                <span class="text-xs font-medium ${s.ptsMargin >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                  (${s.ptsMargin >= 0 ? '+' : ''}${s.ptsMargin.toFixed(2)} grade pts)
+                </span>
+              </div>
+              <p class="mt-2 text-xs text-slate-500">Max possible (all 4.00): <strong>${s.maxPossibleCgpa.toFixed(2)}</strong> &middot; Min avg GPA needed: <strong>${s.minAvgNeeded.toFixed(2)}</strong></p>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+              <div class="text-xs font-medium text-slate-500 uppercase tracking-wider">MARA RM 98,000 Estimate</div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span class="text-2xl font-bold text-slate-900">RM ${s.maraPay.toLocaleString()}</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${s.isFirstClass ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${s.maraPct}% repay</span>
+              </div>
+              <p class="mt-2 text-xs text-slate-500">Waived: <strong>RM ${s.maraWaived.toLocaleString()}</strong> (First Class saves RM 4,900 vs 2nd Upper; check offer letter)</p>
+            </div>
+
+            <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4">
+              <div class="text-xs font-bold text-indigo-900 uppercase tracking-wider">First Class Rules to Remember</div>
+              <ul class="mt-2 space-y-1 text-xs text-indigo-900/90">
+                <li>&bull; <strong>No grades below A- (3.67)</strong>—one B+ pulls your max down fast.</li>
+                <li>&bull; <strong>Protect 5-cr FYP 2</strong>: it counts nearly 2&times; a 3-cr course.</li>
+                <li>&bull; <strong>Lock 80%+ on assignments</strong> to cushion any tough test.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Course Target Planners -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+              <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">This Semester (Oct 2026 &middot; 18 cr)</h3>
+                  <p class="text-xs text-slate-500">Sem GPA: <strong>${s.sem6Gpa.toFixed(2)}</strong> &rarr; CGPA after Sem 6: <strong>${s.afterSem6Cgpa.toFixed(2)}</strong></p>
+                </div>
+                <button type="button" data-action="cgpa-reset" class="text-xs font-medium text-indigo-600 hover:underline">Reset Targets</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                  <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
+                    <tr>
+                      <th class="py-2 px-3">Code</th>
+                      <th class="py-2 px-3">Course</th>
+                      <th class="py-2 px-3 text-center">Cr</th>
+                      <th class="py-2 px-3 text-right">Target</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${courseRows(sem6Courses)}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+              <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Final Semester (13 cr)</h3>
+                  <p class="text-xs text-slate-500">Sem GPA: <strong>${s.sem7Gpa.toFixed(2)}</strong> &rarr; Final CGPA: <strong>${s.finalCgpa.toFixed(2)}</strong></p>
+                </div>
+                <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+                  <input type="checkbox" data-action="toggle-mpu-graded" ${state.cgpaPlan.mpuGraded ? 'checked' : ''} class="rounded border-slate-300 text-indigo-600" />
+                  MPU letter-graded
                 </label>
-              `;
-            }).join('')}
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                  <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
+                    <tr>
+                      <th class="py-2 px-3">Code</th>
+                      <th class="py-2 px-3">Course</th>
+                      <th class="py-2 px-3 text-center">Cr</th>
+                      <th class="py-2 px-3 text-right">Target</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${courseRows(sem7Courses)}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Carry Mark & Final Exam Rescue Calculator -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Carry-Mark &amp; Final Exam Rescue Calculator</h3>
+              <p class="text-xs text-slate-500">See how high assignment marks rescue a weak test (like HVE Test 1) and exactly what you need on the final exam.</p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Assign/Lab Score (%)</label>
+                <input type="number" min="0" max="100" data-action="carry-input" data-field="assignmentPct" value="${cc.assignmentPct}" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Assign/Lab Weight (%)</label>
+                <input type="number" min="0" max="80" data-action="carry-input" data-field="assignmentShare" value="${cc.assignmentShare}" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Test/Quiz Score (%)</label>
+                <input type="number" min="0" max="100" data-action="carry-input" data-field="testPct" value="${cc.testPct}" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Test/Quiz Weight (%)</label>
+                <input type="number" min="0" max="80" data-action="carry-input" data-field="testShare" value="${cc.testShare}" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2">
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                <div class="text-xs text-slate-500">Carry Mark</div>
+                <div class="text-lg font-bold text-slate-900">${totalCW.toFixed(1)} / ${cc.assignmentShare + cc.testShare}</div>
+                <div class="text-[11px] text-slate-500">Final weight: ${finalWeight}%</div>
+              </div>
+              <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-100">
+                <div class="text-xs text-emerald-700">Need for A (80%)</div>
+                <div class="text-lg font-bold text-emerald-800">${neededFinal(80)}</div>
+              </div>
+              <div class="bg-indigo-50 rounded-xl p-3 border border-indigo-100">
+                <div class="text-xs text-indigo-700">Need for A- (75%)</div>
+                <div class="text-lg font-bold text-indigo-800">${neededFinal(75)}</div>
+              </div>
+              <div class="bg-amber-50 rounded-xl p-3 border border-amber-100">
+                <div class="text-xs text-amber-700">Need for B+ (70%)</div>
+                <div class="text-lg font-bold text-amber-800">${neededFinal(70)}</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                <div class="text-xs text-slate-600">Need to Pass (50%)</div>
+                <div class="text-lg font-bold text-slate-800">${neededFinal(50)}</div>
+              </div>
+            </div>
           </div>
         </div>
       `;
@@ -676,16 +990,28 @@
     function render() {
       updateKPIs();
       const main = document.getElementById('mainContent');
-      if (state.activeTab === 'dashboard') main.innerHTML = renderDashboard();
-      else if (state.activeTab === 'timeline') main.innerHTML = renderTimeline();
-      else main.innerHTML = renderFocusQueue();
+      const filters = document.getElementById('filterControls');
 
-      ['dashboard', 'timeline', 'focus'].forEach(t => {
+      if (state.activeTab === 'dashboard') {
+        filters.classList.remove('hidden');
+        main.innerHTML = renderDashboard();
+      } else if (state.activeTab === 'timeline') {
+        filters.classList.remove('hidden');
+        main.innerHTML = renderTimeline();
+      } else if (state.activeTab === 'focus') {
+        filters.classList.remove('hidden');
+        main.innerHTML = renderFocusQueue();
+      } else {
+        filters.classList.add('hidden');
+        main.innerHTML = renderCgpaTab();
+      }
+
+      ['dashboard', 'timeline', 'focus', 'cgpa'].forEach(t => {
         const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
         if (t === state.activeTab) {
-          btn.className = 'tab-active px-4 py-1.5 rounded-lg text-sm font-medium transition';
+          btn.className = 'tab-active px-3.5 py-1.5 rounded-lg text-sm font-medium transition';
         } else {
-          btn.className = 'tab-inactive px-4 py-1.5 rounded-lg text-sm font-medium transition';
+          btn.className = 'tab-inactive px-3.5 py-1.5 rounded-lg text-sm font-medium transition';
         }
       });
     }
@@ -748,6 +1074,24 @@
           render();
           showToast(`Updated due date for ${a.code}`);
         }
+      } else if (action === 'cgpa-grade') {
+        const cid = target.dataset.cid;
+        const c = state.cgpaPlan.courses.find(x => x.id === cid);
+        if (c) {
+          c.target = parseFloat(target.value);
+          saveState();
+          render();
+        }
+      } else if (action === 'toggle-mpu-graded') {
+        state.cgpaPlan.mpuGraded = target.checked;
+        saveState();
+        render();
+      } else if (action === 'carry-input') {
+        const field = target.dataset.field;
+        const val = Math.max(0, Math.min(100, parseFloat(target.value) || 0));
+        state.cgpaPlan.carryCalc[field] = val;
+        saveState();
+        render();
       }
     });
 
@@ -767,6 +1111,37 @@
           saveState();
           render();
         }
+      } else if (action === 'cgpa-reset') {
+        state.cgpaPlan = JSON.parse(JSON.stringify(DEFAULT_CGPA_PLAN));
+        saveState();
+        render();
+        showToast('Reset CGPA targets to First Class plan');
+      } else if (action === 'timer-toggle') {
+        if (state.timerRunning) {
+          clearInterval(state.timerInterval);
+          state.timerRunning = false;
+        } else {
+          state.timerRunning = true;
+          clearInterval(state.timerInterval);
+          state.timerInterval = setInterval(() => {
+            if (state.timerSeconds > 0) {
+              state.timerSeconds--;
+              const disp = document.getElementById('focusTimerDisplay');
+              if (disp) disp.textContent = formatTimer(state.timerSeconds);
+            } else {
+              clearInterval(state.timerInterval);
+              state.timerRunning = false;
+              showToast('25-minute focus block complete!');
+              render();
+            }
+          }, 1000);
+        }
+        render();
+      } else if (action === 'timer-reset') {
+        clearInterval(state.timerInterval);
+        state.timerRunning = false;
+        state.timerSeconds = 25 * 60;
+        render();
       }
     });
 
@@ -792,6 +1167,7 @@
     document.getElementById('tabDashboard').addEventListener('click', () => { state.activeTab = 'dashboard'; render(); });
     document.getElementById('tabTimeline').addEventListener('click', () => { state.activeTab = 'timeline'; render(); });
     document.getElementById('tabFocus').addEventListener('click', () => { state.activeTab = 'focus'; render(); });
+    document.getElementById('tabCgpa').addEventListener('click', () => { state.activeTab = 'cgpa'; render(); });
     document.getElementById('filterStatus').addEventListener('change', (e) => { state.filterStatus = e.target.value; render(); });
     document.getElementById('sortBy').addEventListener('change', (e) => { state.sortBy = e.target.value; render(); });
 
@@ -857,8 +1233,9 @@
     });
 
     document.getElementById('btnReset').addEventListener('click', () => {
-      openConfirm('Reset Tracker', 'Reset all 6 assignments and milestones back to default?', () => {
+      openConfirm('Reset Tracker', 'Reset all assignments, milestones, and CGPA targets back to default?', () => {
         state.assignments = JSON.parse(JSON.stringify(DEFAULT_ASSIGNMENTS));
+        state.cgpaPlan = JSON.parse(JSON.stringify(DEFAULT_CGPA_PLAN));
         saveState();
         render();
         showToast('Tracker reset to defaults');
@@ -872,7 +1249,8 @@
     });
 
     document.getElementById('btnExport').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state.assignments, null, 2)], { type: 'application/json' });
+      const payload = { assignments: state.assignments, cgpaPlan: state.cgpaPlan };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -895,7 +1273,13 @@
             state.assignments = parsed;
             saveState();
             render();
-            showToast('Imported tracker data');
+            showToast('Imported assignments');
+          } else if (parsed && Array.isArray(parsed.assignments)) {
+            state.assignments = parsed.assignments;
+            if (parsed.cgpaPlan) state.cgpaPlan = parsed.cgpaPlan;
+            saveState();
+            render();
+            showToast('Imported full tracker backup');
           } else {
             showToast('Invalid JSON format');
           }
