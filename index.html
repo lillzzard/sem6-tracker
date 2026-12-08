@@ -1376,10 +1376,13 @@
       } else if (action === 'due-date') {
         const a = state.assignments.find(x => x.id === id);
         if (a) {
-          a.dueDate = target.value;
-          saveState();
-          render();
-          showToast(`Updated due date for ${a.code}`);
+          const val = target.value;
+          const parts = val ? val.split('-').map(Number) : [];
+          if (!val || (parts.length === 3 && parts[0] >= 2020 && parts[0] <= 2099)) {
+            a.dueDate = val;
+            saveState();
+            updateKPIs();
+          }
         }
       } else if (action === 'cgpa-grade') {
         const cid = target.dataset.cid;
@@ -1520,6 +1523,29 @@
         }
         saveState();
         render();
+      }
+    });
+
+    document.getElementById('mainContent').addEventListener('focusout', (e) => {
+      const target = e.target;
+      if (target && target.dataset && target.dataset.action === 'due-date') {
+        const a = state.assignments.find(x => x.id === target.dataset.id);
+        if (a) {
+          const val = target.value;
+          const parts = val ? val.split('-').map(Number) : [];
+          if (!val || (parts.length === 3 && parts[0] >= 2020 && parts[0] <= 2099)) {
+            a.dueDate = val;
+            saveState();
+            render();
+            if (val) showToast(`Updated due date for ${a.code}`);
+          }
+        }
+      }
+    });
+
+    document.getElementById('mainContent').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target && e.target.dataset && e.target.dataset.action === 'due-date') {
+        e.target.blur();
       }
     });
 
